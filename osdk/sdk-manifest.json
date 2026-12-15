@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-arbitrage-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiArbitrage",
+  "ontologySha256": "fede6c47f8e96f56546e5a431d349ecb33fb65cfe065604603b925b63dd5026a",
+  "ontologyMetadataSha256": "97620837a3fe33c15d401b6d57de70bedc0f33659790c7bd65b16e0afc0215eb",
+  "sdkTreeSha256": "c8843b269a049447a935dfa3e34818f3b75dd1b2fb15257124d6a44a45c1584a",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "00350188827e895f254c378e6aafad994212b9149795d5eeb8c6e1dd60520f4a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "3e9c74374df6f92137c33080f1ebe5f9191ab4a3840e71297f501c37765a01f3"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "7f0313793ba1625346af5bf9322024c146b8e822fb7972b3e8be4b633f191c58"
+    },
+    {
+      "path": "sdk/ontology/actions/archiveEvidenceArtifact.ts",
+      "sha256": "a5a1d2c8fc6d242161ea9eab820fc0738a02ba565207b9fbf0d4cc47653402e1"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateMeasurementRun.ts",
+      "sha256": "e225adb6ea9d9c4e0d475bf1c170beac591e0dc31651ea9ad24d4914846d1bdf"
+    },
+    {
+      "path": "sdk/ontology/actions/recordPriceObservation.ts",
+      "sha256": "ba67387462a97d9f324627ff72fb044883d89dc625f312a7ace92d0db5ecebff"
+    },
+    {
+      "path": "sdk/ontology/actions/toggleCronJob.ts",
+      "sha256": "58c72ac964a5e53155ebe597985efbd9ad3493f87a3aa3b35e33417596e3e3e4"
+    },
+    {
+      "path": "sdk/ontology/actions/validateWorkerInvariants.ts",
+      "sha256": "70d586f52d7ecf45560ec069386c92e48c11b3a4bf5c142f291e95024a14cc77"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "92ed12ab74e8aa61e0830c733f70007fc9f8dbc111ea94a60c0c76cde41deb2b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "068ff4e5365037252f29c6dd611d1291179a549fc2eb036edd077163a0d12fd2"
+    },
+    {
+      "path": "sdk/ontology/objects/BotProfile.ts",
+      "sha256": "4b7b1774914ddbb205df94c96031689d488200031c45d174c4de1369738f291c"
+    },
+    {
+      "path": "sdk/ontology/objects/CronJob.ts",
+      "sha256": "07be0cde2fb0198a366cc24f4e53bab4d122e0d7c720616778ecf633cfed4f50"
+    },
+    {
+      "path": "sdk/ontology/objects/EvidenceArtifact.ts",
+      "sha256": "7c630ceb63e7f42210478409afc96dab8a3ae5c3b5b96076a41d5bfa30ca0fa0"
+    },
+    {
+      "path": "sdk/ontology/objects/MeasurementRun.ts",
+      "sha256": "40d2c2c32e6974fc4cb69a6a2fec1e69d78ae2e38ee974db964433a46901716d"
+    },
+    {
+      "path": "sdk/ontology/objects/PriceObservation.ts",
+      "sha256": "a426445d9e6f6637a43abfff059dc71a6e9e08d93e156aa9aa1d143309af87a4"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerFacade.ts",
+      "sha256": "515256faa9e49a173de14436e167b5f8f9c39e8b7701dddbe8ff62443364fe71"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
