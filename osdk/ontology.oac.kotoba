@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-arbitrage
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.awaiarbitrageobservation.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-arbitrage")
+  (:iri-base "https://itonami.cloud/ns/awai-arbitrage-observation#")
+
+  (class :awai-arbitrage-observation/PriceObservation
+    (:extends [:kotoba/Resource])
+    (:implements [:awai-arbitrage-observation/DomainGovernedArtifact])
+    (:primary-key :awai-arbitrage-observation/entityId)
+    (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/assetSymbol :awai-arbitrage-observation/observedPrice :awai-arbitrage-observation/observedAt :awai-arbitrage-observation/sourceEndpoint :awai-arbitrage-observation/isPrivate])
+    (:invariant "PriceObservation.isPrivate must always be true; no observation may be marked public.")
+    (:meaning "Enforces that all price observations are private and never published, posted, or mailed."))
+
+  (class :awai-arbitrage-observation/MeasurementRun
+    (:extends [:kotoba/Resource])
+    (:implements [:awai-arbitrage-observation/DomainGovernedArtifact])
+    (:primary-key :awai-arbitrage-observation/entityId)
+    (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/runTimestamp :awai-arbitrage-observation/observationCount :awai-arbitrage-observation/status :awai-arbitrage-observation/durationSeconds])
+    (:invariant "BotProfile.neverTrades must always be true; no trade action may be associated with this profile.")
+    (:meaning "Guarantees the bot profile never executes trades of any kind."))
+
+  (class :awai-arbitrage-observation/BotProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:awai-arbitrage-observation/DomainGovernedArtifact])
+    (:primary-key :awai-arbitrage-observation/entityId)
+    (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/profileName :awai-arbitrage-observation/rail :awai-arbitrage-observation/isActive :awai-arbitrage-observation/convertedAt :awai-arbitrage-observation/neverTrades])
+    (:invariant "WorkerFacade.holdsStrategy, holdsMarketData, and holdsPosition must all be false.")
+    (:meaning "Ensures the Cloudflare Worker remains a thin edge facade with no business logic."))
+
+  (class :awai-arbitrage-observation/CronJob
+    (:extends [:kotoba/Resource])
+    (:implements [:awai-arbitrage-observation/DomainGovernedArtifact])
+    (:primary-key :awai-arbitrage-observation/entityId)
+    (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/jobName :awai-arbitrage-observation/scheduleExpression :awai-arbitrage-observation/targetScript :awai-arbitrage-observation/isEnabled])
+    (:invariant "MeasurementRun.status transitions only from started to completed or failed; no reverse transitions are permitted.")
+    (:meaning "Manages the state machine of a measurement run from initiation to completion."))
+
+  (class :awai-arbitrage-observation/EvidenceArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:awai-arbitrage-observation/DomainGovernedArtifact])
+    (:primary-key :awai-arbitrage-observation/entityId)
+    (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/artifactType :awai-arbitrage-observation/filePath :awai-arbitrage-observation/capturedAt :awai-arbitrage-observation/ticketRef])
+    (:invariant "Every EvidenceArtifact must reference exactly one MeasurementRun; orphaned artifacts without a run are rejected.")
+    (:meaning "Maintains the integrity of the evidence trail linking artifacts to measurement runs."))
+
+  (class :awai-arbitrage-observation/WorkerFacade
+    (:extends [:kotoba/Resource])
+    (:implements [:awai-arbitrage-observation/DomainGovernedArtifact])
+    (:primary-key :awai-arbitrage-observation/entityId)
+    (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/workerName :awai-arbitrage-observation/runtime :awai-arbitrage-observation/holdsStrategy :awai-arbitrage-observation/holdsMarketData :awai-arbitrage-observation/holdsPosition])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The Cloudflare Worker edge facade that serves as the thin HTTP entry point for the application."))
+
+  (relation :awai-arbitrage-observation/producesObservations
+    (:from :awai-arbitrage-observation/MeasurementRun)
+    (:to :awai-arbitrage-observation/PriceObservation)
+    (:foreign-key :awai-arbitrage-observation/entityId))
+
+  (relation :awai-arbitrage-observation/governsProfile
+    (:from :awai-arbitrage-observation/BotProfile)
+    (:to :awai-arbitrage-observation/CronJob)
+    (:foreign-key :awai-arbitrage-observation/entityId))
+
+  (relation :awai-arbitrage-observation/documentsRun
+    (:from :awai-arbitrage-observation/EvidenceArtifact)
+    (:to :awai-arbitrage-observation/MeasurementRun)
+    (:foreign-key :awai-arbitrage-observation/entityId))
+
+  (relation :awai-arbitrage-observation/hostsFacade
+    (:from :awai-arbitrage-observation/BotProfile)
+    (:to :awai-arbitrage-observation/WorkerFacade)
+    (:foreign-key :awai-arbitrage-observation/entityId))
+
+  (relation :awai-arbitrage-observation/observesAsset
+    (:from :awai-arbitrage-observation/PriceObservation)
+    (:to :awai-arbitrage-observation/MeasurementRun)
+    (:foreign-key :awai-arbitrage-observation/entityId))
+
+  (action :awai-arbitrage-observation/record-price-observation
+    (:target :awai-arbitrage-observation/PriceObservation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new price observation record from a public GET fetch, enforcing the private-observation invariant."))
+
+  (action :awai-arbitrage-observation/initiate-measurement-run
+    (:target :awai-arbitrage-observation/MeasurementRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Start a new measurement run by invoking arb_measure.py and tracking its lifecycle."))
+
+  (action :awai-arbitrage-observation/toggle-cron-job
+    (:target :awai-arbitrage-observation/CronJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enable or disable a scheduled cron job within the bot profile."))
+
+  (action :awai-arbitrage-observation/archive-evidence-artifact
+    (:target :awai-arbitrage-observation/EvidenceArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an evidence artifact as archived and link it to a completed measurement run."))
+
+  (action :awai-arbitrage-observation/validate-worker-invariants
+    (:target :awai-arbitrage-observation/WorkerFacade)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assert that the worker facade holds no strategy, no market data, and no position."))
+
+)
