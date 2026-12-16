@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BotProfile } from './BotProfile.js';
+import type { MeasurementRun } from './MeasurementRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +18,33 @@ import type {
 
 export namespace CronJob {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'enabled'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnabled'
     | 'jobName'
+    | 'lastRunAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'scheduleExpression'
-    | 'targetScript'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingProfile: $SingleLinkAccessor<BotProfile>;
+    readonly owningProfile: $SingleLinkAccessor<BotProfile>;
+    readonly triggeredRuns: MeasurementRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,6 +57,12 @@ export namespace CronJob {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Enabled'
+     */
+    readonly enabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +84,33 @@ export namespace CronJob {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
-     */
-    readonly isEnabled: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'JobName'
      */
     readonly jobName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScheduleExpression'
+     *   display name: 'LastRunAt'
      */
-    readonly scheduleExpression: $PropType['string'] | undefined;
+    readonly lastRunAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetScript'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly targetScript: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScheduleExpression'
+     */
+    readonly scheduleExpression: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface CronJob extends $ObjectTypeDefinition {
     strictProps: CronJob.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CronJob';
-    description: "A scheduled job entry in the bot's cron configuration that triggers measurement runs or summaries.";
+    description: 'A scheduled task within the bot profile that triggers measurement runs or summary generation.';
     displayName: 'Cron Job';
     icon: {
       type: 'blueprint';
@@ -139,18 +162,25 @@ export interface CronJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingProfile: $ObjectMetadata.Link<BotProfile, false>;
+      owningProfile: $ObjectMetadata.Link<BotProfile, false>;
+      triggeredRuns: $ObjectMetadata.Link<MeasurementRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,6 +193,12 @@ export interface CronJob extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Enabled'
+       */
+      enabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +220,33 @@ export interface CronJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
-       */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'JobName'
        */
       jobName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduleExpression'
+       *   display name: 'LastRunAt'
        */
-      scheduleExpression: $PropertyDef<'string', 'nullable', 'single'>;
+      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetScript'
+       *   display name: 'OntologyVerificationState'
        */
-      targetScript: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScheduleExpression'
+       */
+      scheduleExpression: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

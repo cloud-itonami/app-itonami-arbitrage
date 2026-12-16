@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CronJob } from './CronJob.js';
 import type { PriceObservation } from './PriceObservation.js';
 import type { EvidenceArtifact } from './EvidenceArtifact.js';
+import type { WorkerFacade } from './WorkerFacade.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +20,47 @@ import type {
 
 export namespace MeasurementRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
-    | 'durationSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'observationCount'
-    | 'runTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'startedAt'
     | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly documentingArtifact: $SingleLinkAccessor<EvidenceArtifact>;
-    readonly observations: $SingleLinkAccessor<PriceObservation>;
-    readonly producedObservations: PriceObservation.ObjectSet;
+    readonly evidenceArtifacts: EvidenceArtifact.ObjectSet;
+    readonly executingFacade: $SingleLinkAccessor<WorkerFacade>;
+    readonly observations: PriceObservation.ObjectSet;
+    readonly triggeringJob: $SingleLinkAccessor<CronJob>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DurationSeconds'
+     *   display name: 'CompletedAt'
      */
-    readonly durationSeconds: $PropType['double'] | undefined;
+    readonly completedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +94,21 @@ export namespace MeasurementRun {
     /**
      *   property status: active
      *
-     *   display name: 'RunTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -133,7 +157,7 @@ export interface MeasurementRun extends $ObjectTypeDefinition {
     strictProps: MeasurementRun.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MeasurementRun';
-    description: 'A single execution of the arb_measure.py script that produces a batch of price observations.';
+    description: 'A single execution of the arb_measure script that captures price data across exchanges.';
     displayName: 'Measurement Run';
     icon: {
       type: 'blueprint';
@@ -142,15 +166,16 @@ export interface MeasurementRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documentingArtifact: $ObjectMetadata.Link<EvidenceArtifact, false>;
-      observations: $ObjectMetadata.Link<PriceObservation, false>;
-      producedObservations: $ObjectMetadata.Link<PriceObservation, true>;
+      evidenceArtifacts: $ObjectMetadata.Link<EvidenceArtifact, true>;
+      executingFacade: $ObjectMetadata.Link<WorkerFacade, false>;
+      observations: $ObjectMetadata.Link<PriceObservation, true>;
+      triggeringJob: $ObjectMetadata.Link<CronJob, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -159,15 +184,21 @@ export interface MeasurementRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DurationSeconds'
+       *   display name: 'CompletedAt'
        */
-      durationSeconds: $PropertyDef<'double', 'nullable', 'single'>;
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,9 +232,21 @@ export interface MeasurementRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      runTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

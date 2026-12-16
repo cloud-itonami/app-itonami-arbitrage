@@ -17,29 +17,50 @@ import type {
 
 export namespace EvidenceArtifact {
   export type PropertyKeys =
+    | 'archived'
+    | 'artifactPath'
     | 'artifactType'
+    | 'canonicalTargetId'
     | 'capturedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filePath'
     | 'governanceStatus'
-    | 'ticketRef'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly documentedRuns: MeasurementRun.ObjectSet;
+    readonly generatingRun: $SingleLinkAccessor<MeasurementRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'Archived'
+     */
+    readonly archived: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactPath'
+     */
+    readonly artifactPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ArtifactType'
      */
     readonly artifactType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +94,21 @@ export namespace EvidenceArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
-     */
-    readonly filePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TicketRef'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ticketRef: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
     strictProps: EvidenceArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EvidenceArtifact';
-    description: 'A documentation artifact (screenshot, markdown note, or log) that records the state or outcome of an observation or measurement.';
+    description: 'A file artifact (screenshot, log, or data dump) that serves as proof of a measurement or system state.';
     displayName: 'Evidence Artifact';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      documentedRuns: $ObjectMetadata.Link<MeasurementRun, true>;
+      generatingRun: $ObjectMetadata.Link<MeasurementRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,27 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Archived'
+       */
+      archived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactPath'
+       */
+      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ArtifactType'
        */
       artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +229,21 @@ export interface EvidenceArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
-       */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TicketRef'
+       *   display name: 'OntologyVerificationState'
        */
-      ticketRef: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

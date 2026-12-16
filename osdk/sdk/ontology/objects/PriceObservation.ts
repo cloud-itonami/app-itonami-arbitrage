@@ -18,20 +18,22 @@ import type {
 export namespace PriceObservation {
   export type PropertyKeys =
     | 'assetSymbol'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'exchangeName'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPrivate'
     | 'observedAt'
     | 'observedPrice'
-    | 'sourceEndpoint'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observedInRuns: MeasurementRun.ObjectSet;
     readonly producingRun: $SingleLinkAccessor<MeasurementRun>;
   }
 
@@ -42,6 +44,12 @@ export namespace PriceObservation {
      *   display name: 'AssetSymbol'
      */
     readonly assetSymbol: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +68,12 @@ export namespace PriceObservation {
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExchangeName'
+     */
+    readonly exchangeName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,9 +107,15 @@ export namespace PriceObservation {
     /**
      *   property status: active
      *
-     *   display name: 'SourceEndpoint'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceEndpoint: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -138,7 +158,7 @@ export interface PriceObservation extends $ObjectTypeDefinition {
     strictProps: PriceObservation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PriceObservation';
-    description: 'A single recorded price-difference data point captured by the awai-arb bot via public GET requests.';
+    description: 'A single recorded price point for a spot asset on a specific exchange at a specific time.';
     displayName: 'Price Observation';
     icon: {
       type: 'blueprint';
@@ -147,13 +167,12 @@ export interface PriceObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observedInRuns: $ObjectMetadata.Link<MeasurementRun, true>;
       producingRun: $ObjectMetadata.Link<MeasurementRun, false>;
     };
     pluralDisplayName: '';
@@ -166,6 +185,12 @@ export interface PriceObservation extends $ObjectTypeDefinition {
        *   display name: 'AssetSymbol'
        */
       assetSymbol: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,6 +209,12 @@ export interface PriceObservation extends $ObjectTypeDefinition {
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExchangeName'
+       */
+      exchangeName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,9 +248,15 @@ export interface PriceObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceEndpoint'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

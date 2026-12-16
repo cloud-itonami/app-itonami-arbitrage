@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CronJob } from './CronJob.js';
-import type { WorkerFacade } from './WorkerFacade.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +19,33 @@ import type {
 
 export namespace BotProfile {
   export type PropertyKeys =
-    | 'convertedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'neverTrades'
+    | 'ontologyVerificationState'
     | 'profileName'
     | 'rail'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostedFacades: WorkerFacade.ObjectSet;
-    readonly scheduledJobs: CronJob.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly cronJobs: CronJob.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConvertedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly convertedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,15 +79,9 @@ export namespace BotProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'NeverTrades'
-     */
-    readonly neverTrades: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,6 +94,18 @@ export namespace BotProfile {
      *   display name: 'Rail'
      */
     readonly rail: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +148,7 @@ export interface BotProfile extends $ObjectTypeDefinition {
     strictProps: BotProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BotProfile';
-    description: "The awai-arb itonami agent profile that governs the resident observation bot's behaviour and scheduling.";
+    description: "The awai-arb agent profile that defines the resident bot's identity, skills, and scheduled jobs.";
     displayName: 'Bot Profile';
     icon: {
       type: 'blueprint';
@@ -148,14 +157,15 @@ export interface BotProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedFacades: $ObjectMetadata.Link<WorkerFacade, true>;
-      scheduledJobs: $ObjectMetadata.Link<CronJob, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      cronJobs: $ObjectMetadata.Link<CronJob, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +174,9 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConvertedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      convertedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,15 +210,9 @@ export interface BotProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'NeverTrades'
-       */
-      neverTrades: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,6 +225,18 @@ export interface BotProfile extends $ObjectTypeDefinition {
        *   display name: 'Rail'
        */
       rail: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
