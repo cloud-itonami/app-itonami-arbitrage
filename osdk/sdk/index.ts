@@ -14,7 +14,9 @@ export {
   BotProfile,
   CronJob,
   EvidenceArtifact,
+  RepositoryAnchor,
   MeasurementRun,
+  SekaiShushuDomain,
   PriceObservation,
   WorkerFacade,
 } from './ontology/objects.js';

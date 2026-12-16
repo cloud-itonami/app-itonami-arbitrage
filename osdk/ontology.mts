@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,107 +34,101 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-arbitrage under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objPriceObservation = defineObject({
-  apiName: "PriceObservation",
-  displayName: "Price Observation",
-  pluralDisplayName: "Price Observations",
-  description: "A single recorded price-difference data point captured by the awai-arb bot via public GET requests.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    assetSymbol: str(),
-    observedPrice: dbl(),
-    observedAt: ts(),
-    sourceEndpoint: str(),
-    isPrivate: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMeasurementRun = defineObject({
-  apiName: "MeasurementRun",
-  displayName: "Measurement Run",
-  pluralDisplayName: "Measurement Runs",
-  description: "A single execution of the arb_measure.py script that produces a batch of price observations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    runTimestamp: ts(),
-    observationCount: int(),
-    status: str(),
-    durationSeconds: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objBotProfile = defineObject({
   apiName: "BotProfile",
   displayName: "Bot Profile",
   pluralDisplayName: "Bot Profiles",
-  description: "The awai-arb itonami agent profile that governs the resident observation bot's behaviour and scheduling.",
+  description: "The awai-arb agent profile that defines the resident bot's identity, skills, and scheduled jobs.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -139,13 +136,14 @@ export const objBotProfile = defineObject({
     entityId: str(),
     profileName: str(),
     rail: str(),
-    isActive: bool(),
-    convertedAt: ts(),
-    neverTrades: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,7 +153,7 @@ export const objCronJob = defineObject({
   apiName: "CronJob",
   displayName: "Cron Job",
   pluralDisplayName: "Cron Jobs",
-  description: "A scheduled job entry in the bot's cron configuration that triggers measurement runs or summaries.",
+  description: "A scheduled task within the bot profile that triggers measurement runs or summary generation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -163,12 +161,68 @@ export const objCronJob = defineObject({
     entityId: str(),
     jobName: str(),
     scheduleExpression: str(),
-    targetScript: str(),
-    isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    enabled: bool(),
+    lastRunAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMeasurementRun = defineObject({
+  apiName: "MeasurementRun",
+  displayName: "Measurement Run",
+  pluralDisplayName: "Measurement Runs",
+  description: "A single execution of the arb_measure script that captures price data across exchanges.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    status: str(),
+    observationCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objPriceObservation = defineObject({
+  apiName: "PriceObservation",
+  displayName: "Price Observation",
+  pluralDisplayName: "Price Observations",
+  description: "A single recorded price point for a spot asset on a specific exchange at a specific time.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    assetSymbol: str(),
+    exchangeName: str(),
+    observedPrice: dbl(),
+    observedAt: ts(),
+    isPrivate: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,20 +232,23 @@ export const objEvidenceArtifact = defineObject({
   apiName: "EvidenceArtifact",
   displayName: "Evidence Artifact",
   pluralDisplayName: "Evidence Artifacts",
-  description: "A documentation artifact (screenshot, markdown note, or log) that records the state or outcome of an observation or measurement.",
+  description: "A file artifact (screenshot, log, or data dump) that serves as proof of a measurement or system state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    artifactPath: str(),
     artifactType: str(),
-    filePath: str(),
     capturedAt: ts(),
-    ticketRef: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    archived: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -201,34 +258,82 @@ export const objWorkerFacade = defineObject({
   apiName: "WorkerFacade",
   displayName: "Worker Facade",
   pluralDisplayName: "Worker Facades",
-  description: "The Cloudflare Worker edge facade that serves as the thin HTTP entry point for the application.",
+  description: "The Tauri-based worker process that orchestrates measurement runs and enforces invariants.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workerName: str(),
-    runtime: str(),
-    holdsStrategy: bool(),
-    holdsMarketData: bool(),
-    holdsPosition: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    platform: str(),
+    buildTarget: str(),
+    lastValidatedAt: ts(),
+    invariantsValid: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProducesObservations = defineLink({
-  apiName: "producesObservations",
+export const linkProfileContainsCronJob = defineLink({
+  apiName: "profileContainsCronJob",
+  one: {
+    object: objBotProfile,
+    metadata: {
+      apiName: "cronJobs",
+      displayName: "cronJobs",
+      pluralDisplayName: "cronJobs",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCronJob,
+    metadata: {
+      apiName: "owningProfile",
+      displayName: "owningProfile",
+      pluralDisplayName: "owningProfile",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCronJobTriggersMeasurement = defineLink({
+  apiName: "cronJobTriggersMeasurement",
+  one: {
+    object: objCronJob,
+    metadata: {
+      apiName: "triggeredRuns",
+      displayName: "triggeredRuns",
+      pluralDisplayName: "triggeredRuns",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMeasurementRun,
+    metadata: {
+      apiName: "triggeringJob",
+      displayName: "triggeringJob",
+      pluralDisplayName: "triggeringJob",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMeasurementRunProducesObservation = defineLink({
+  apiName: "measurementRunProducesObservation",
   one: {
     object: objMeasurementRun,
     metadata: {
-      apiName: "producedObservations",
-      displayName: "producedObservations",
-      pluralDisplayName: "producedObservations",
+      apiName: "observations",
+      displayName: "observations",
+      pluralDisplayName: "observations",
       visibility: "NORMAL",
     },
   },
@@ -244,109 +349,109 @@ export const linkProducesObservations = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernsProfile = defineLink({
-  apiName: "governsProfile",
+export const linkMeasurementRunGeneratesEvidence = defineLink({
+  apiName: "measurementRunGeneratesEvidence",
   one: {
-    object: objBotProfile,
+    object: objMeasurementRun,
     metadata: {
-      apiName: "scheduledJobs",
-      displayName: "scheduledJobs",
-      pluralDisplayName: "scheduledJobs",
+      apiName: "evidenceArtifacts",
+      displayName: "evidenceArtifacts",
+      pluralDisplayName: "evidenceArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCronJob,
-    metadata: {
-      apiName: "governingProfile",
-      displayName: "governingProfile",
-      pluralDisplayName: "governingProfile",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDocumentsRun = defineLink({
-  apiName: "documentsRun",
-  one: {
     object: objEvidenceArtifact,
     metadata: {
-      apiName: "documentedRuns",
-      displayName: "documentedRuns",
-      pluralDisplayName: "documentedRuns",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMeasurementRun,
-    metadata: {
-      apiName: "documentingArtifact",
-      displayName: "documentingArtifact",
-      pluralDisplayName: "documentingArtifact",
+      apiName: "generatingRun",
+      displayName: "generatingRun",
+      pluralDisplayName: "generatingRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkHostsFacade = defineLink({
-  apiName: "hostsFacade",
+export const linkWorkerFacadeExecutesMeasurement = defineLink({
+  apiName: "workerFacadeExecutesMeasurement",
   one: {
-    object: objBotProfile,
-    metadata: {
-      apiName: "hostedFacades",
-      displayName: "hostedFacades",
-      pluralDisplayName: "hostedFacades",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objWorkerFacade,
     metadata: {
-      apiName: "hostingProfile",
-      displayName: "hostingProfile",
-      pluralDisplayName: "hostingProfile",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkObservesAsset = defineLink({
-  apiName: "observesAsset",
-  one: {
-    object: objPriceObservation,
-    metadata: {
-      apiName: "observedInRuns",
-      displayName: "observedInRuns",
-      pluralDisplayName: "observedInRuns",
+      apiName: "executedRuns",
+      displayName: "executedRuns",
+      pluralDisplayName: "executedRuns",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMeasurementRun,
     metadata: {
-      apiName: "observations",
-      displayName: "observations",
-      pluralDisplayName: "observations",
+      apiName: "executingFacade",
+      displayName: "executingFacade",
+      pluralDisplayName: "executingFacade",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionRecordPriceObservation = defineCreateObjectAction({
-  objectType: objPriceObservation,
-  apiName: "record-price-observation",
-  displayName: "Record Price Observation",
-  description: "Create a new price observation record from a public GET fetch, enforcing the private-observation invariant.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "awaiArbitrageObservationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "awaiArbitrageObservationGovernedRecords",
+      displayName: "awaiArbitrageObservationGovernedRecords",
+      pluralDisplayName: "awaiArbitrageObservationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBotProfile,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "awaiArbitrageObservationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "awaiArbitrageObservationDomainItems",
+      displayName: "awaiArbitrageObservationDomainItems",
+      pluralDisplayName: "awaiArbitrageObservationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBotProfile,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionInitiateMeasurementRun = defineCreateObjectAction({
+  objectType: objMeasurementRun,
+  apiName: "initiate-measurement-run",
+  displayName: "Initiate Measurement Run",
+  description: "Creates a new measurement run record and begins capturing price observations across configured exchanges.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    assetSymbol: reqStr(),
-    observedPrice: reqDbl(),
-    observedAt: reqTs(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
+    status: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -355,17 +460,17 @@ export const actionRecordPriceObservation = defineCreateObjectAction({
   },
 });
 
-export const actionInitiateMeasurementRun = defineCreateObjectAction({
-  objectType: objMeasurementRun,
-  apiName: "initiate-measurement-run",
-  displayName: "Initiate Measurement Run",
-  description: "Start a new measurement run by invoking arb_measure.py and tracking its lifecycle.",
+export const actionRecordPriceObservation = defineCreateObjectAction({
+  objectType: objPriceObservation,
+  apiName: "record-price-observation",
+  displayName: "Record Price Observation",
+  description: "Appends a new price observation to the current active measurement run with asset, exchange, and price data.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    runTimestamp: reqTs(),
-    observationCount: reqInt(),
-    status: reqStr(),
+    assetSymbol: reqStr(),
+    exchangeName: reqStr(),
+    observedPrice: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,13 +483,13 @@ export const actionToggleCronJob = defineCreateObjectAction({
   objectType: objCronJob,
   apiName: "toggle-cron-job",
   displayName: "Toggle Cron Job",
-  description: "Enable or disable a scheduled cron job within the bot profile.",
+  description: "Enables or disables a scheduled cron job within the bot profile.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     jobName: reqStr(),
     scheduleExpression: reqStr(),
-    targetScript: reqStr(),
+    enabled: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,12 +502,12 @@ export const actionArchiveEvidenceArtifact = defineCreateObjectAction({
   objectType: objEvidenceArtifact,
   apiName: "archive-evidence-artifact",
   displayName: "Archive Evidence Artifact",
-  description: "Mark an evidence artifact as archived and link it to a completed measurement run.",
+  description: "Marks an evidence artifact as archived, removing it from active review queues.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
+    artifactPath: reqStr(),
     artifactType: reqStr(),
-    filePath: reqStr(),
     capturedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -416,13 +521,13 @@ export const actionValidateWorkerInvariants = defineCreateObjectAction({
   objectType: objWorkerFacade,
   apiName: "validate-worker-invariants",
   displayName: "Validate Worker Invariants",
-  description: "Assert that the worker facade holds no strategy, no market data, and no position.",
+  description: "Runs invariant checks on the worker facade and updates the validation status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    workerName: reqStr(),
-    runtime: reqStr(),
-    holdsStrategy: reqBool(),
+    platform: reqStr(),
+    buildTarget: reqStr(),
+    lastValidatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

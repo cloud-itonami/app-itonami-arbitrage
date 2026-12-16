@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.awaiarbitrageobservation" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiArbitrage" as const;
 export const ONTOLOGY_DISPLAY_NAME = "Awai Arbitrage Observation Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Private price-difference observation domain for spot crypto and non-financial assets, modelling the resident bot, its measurement pipeline, and the evidence trail it records on a single Mac." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "Private price-difference observation ontology for the awai-arb resident bot that records spot crypto and non-financial price spreads without trading." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "awaiArbitrageObservationToRepositoryAnchor",
+    "fromObject": "BotProfile",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "awaiArbitrageObservationToCanonicalParent",
+    "fromObject": "BotProfile",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 8 as const;
 export const SDK_PACKAGE_NAME = "@itonami/awai-arbitrage-observation-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,20 +39,20 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "PriceObservation": "entityId",
-  "MeasurementRun": "entityId",
   "BotProfile": "entityId",
   "CronJob": "entityId",
+  "MeasurementRun": "entityId",
+  "PriceObservation": "entityId",
   "EvidenceArtifact": "entityId",
   "WorkerFacade": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "record-price-observation": {
-    "objectType": "PriceObservation",
-    "primaryKey": "entityId"
-  },
   "initiate-measurement-run": {
     "objectType": "MeasurementRun",
+    "primaryKey": "entityId"
+  },
+  "record-price-observation": {
+    "objectType": "PriceObservation",
     "primaryKey": "entityId"
   },
   "toggle-cron-job": {

@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateMeasurementRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    durationSeconds: {
-      displayName: 'DurationSeconds';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -50,11 +56,23 @@ export namespace initiateMeasurementRun {
     observationCount: {
       displayName: 'ObservationCount';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
-    runTimestamp: {
-      displayName: 'RunTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -80,12 +98,14 @@ export namespace initiateMeasurementRun {
   };
 
   /**
-   * Start a new measurement run by invoking arb_measure.py and tracking its lifecycle.
+   * Creates a new measurement run record and begins capturing price observations across configured exchanges.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly durationSeconds?: ActionParam.PrimitiveType<'double'> | null;
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,9 +115,13 @@ export namespace initiateMeasurementRun {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly observationCount: ActionParam.PrimitiveType<'integer'>;
+    readonly observationCount?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly runTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly status: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace initiateMeasurementRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Start a new measurement run by invoking arb_measure.py and tracking its lifecycle.
+     * Creates a new measurement run record and begins capturing price observations across configured exchanges.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateMeasurementRun.Params,
@@ -124,20 +148,23 @@ export namespace initiateMeasurementRun {
 }
 
 /**
- * Start a new measurement run by invoking arb_measure.py and tracking its lifecycle.
+ * Creates a new measurement run record and begins capturing price observations across configured exchanges.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [durationSeconds]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} observationCount
- * @param {ActionParam.PrimitiveType<"timestamp">} runTimestamp
+ * @param {ActionParam.PrimitiveType<"integer">} [observationCount]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace initiateMeasurementRun {
 export interface initiateMeasurementRun extends ActionDefinition<initiateMeasurementRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateMeasurementRun';
-    description: 'Start a new measurement run by invoking arb_measure.py and tracking its lifecycle.';
+    description: 'Creates a new measurement run record and begins capturing price observations across configured exchanges.';
     displayName: 'Initiate Measurement Run';
     modifiedEntities: {
       MeasurementRun: {

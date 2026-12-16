@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { BotProfile } from './BotProfile.js';
+import type { MeasurementRun } from './MeasurementRun.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,38 @@ import type {
 
 export namespace WorkerFacade {
   export type PropertyKeys =
+    | 'buildTarget'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'holdsMarketData'
-    | 'holdsPosition'
-    | 'holdsStrategy'
-    | 'runtime'
+    | 'invariantsValid'
+    | 'lastValidatedAt'
+    | 'ontologyVerificationState'
+    | 'platform'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workerName';
+    | 'validationDigest';
 
   export interface Links {
-    readonly hostingProfile: $SingleLinkAccessor<BotProfile>;
+    readonly executedRuns: MeasurementRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildTarget'
+     */
+    readonly buildTarget: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,27 +82,33 @@ export namespace WorkerFacade {
     /**
      *   property status: active
      *
-     *   display name: 'HoldsMarketData'
+     *   display name: 'InvariantsValid'
      */
-    readonly holdsMarketData: $PropType['boolean'] | undefined;
+    readonly invariantsValid: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HoldsPosition'
+     *   display name: 'LastValidatedAt'
      */
-    readonly holdsPosition: $PropType['boolean'] | undefined;
+    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HoldsStrategy'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly holdsStrategy: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Runtime'
+     *   display name: 'Platform'
      */
-    readonly runtime: $PropType['string'] | undefined;
+    readonly platform: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +121,6 @@ export namespace WorkerFacade {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkerName'
-     */
-    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +151,7 @@ export interface WorkerFacade extends $ObjectTypeDefinition {
     strictProps: WorkerFacade.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerFacade';
-    description: 'The Cloudflare Worker edge facade that serves as the thin HTTP entry point for the application.';
+    description: 'The Tauri-based worker process that orchestrates measurement runs and enforces invariants.';
     displayName: 'Worker Facade';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,30 @@ export interface WorkerFacade extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostingProfile: $ObjectMetadata.Link<BotProfile, false>;
+      executedRuns: $ObjectMetadata.Link<MeasurementRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildTarget'
+       */
+      buildTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +217,33 @@ export interface WorkerFacade extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HoldsMarketData'
+       *   display name: 'InvariantsValid'
        */
-      holdsMarketData: $PropertyDef<'boolean', 'nullable', 'single'>;
+      invariantsValid: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HoldsPosition'
+       *   display name: 'LastValidatedAt'
        */
-      holdsPosition: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HoldsStrategy'
+       *   display name: 'OntologyVerificationState'
        */
-      holdsStrategy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Runtime'
+       *   display name: 'Platform'
        */
-      runtime: $PropertyDef<'string', 'nullable', 'single'>;
+      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +256,6 @@ export interface WorkerFacade extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkerName'
-       */
-      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WorkerFacade';
     status: 'ACTIVE';

@@ -1,0 +1,60 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-arbitrage
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.awaiarbitrageobservation.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-arbitrage")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 8)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 14619)
+    (:md/sha256 "10b4d381484fb7f589a6a3f809c82edbe30ca4154d4806ec878f7d1b3c2d9a5b"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/android-emulator-20261118.md")
+    (:md/role :doc)
+    (:md/bytes 4019)
+    (:md/sha256 "bfc9c682df8c4350f99783912c47f9d7d247a8fedc19d169b0dd38a6d4bd64da"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/android-system-bars-20261118.md")
+    (:md/role :doc)
+    (:md/bytes 1760)
+    (:md/sha256 "5f2ac30da1a150968bdd13696c388ab04ab7b06eebc5bf8c4e634b60d4a479e2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 17220)
+    (:md/sha256 "0e06c426397ddc7d5c011ad4cccacc2ae704939f888521a5fa6238ad5827155f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "docs/private-price-observation-20261122.md")
+    (:md/role :doc)
+    (:md/bytes 12400)
+    (:md/sha256 "5a70168051b0443cf1f5c349cf06790b0847506ab6987c2ece0bf945ca456f43"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "itonami/profiles/README.md")
+    (:md/role :readme)
+    (:md/bytes 3067)
+    (:md/sha256 "7629c5962b413974b8d71ae7bb596e47510457bef78543bcfade12895493c4ba"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "itonami/profiles/awai-arb/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 8878)
+    (:md/sha256 "02434067bc7c8eb61b94c32e80099d460d850b65c6ed545deb23635a021a0dbd"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "itonami/profiles/awai-arb/skills/awai-arb-tick/SKILL.md")
+    (:md/role :doc)
+    (:md/bytes 3358)
+    (:md/sha256 "33e3bea4d209e1bf757dfe49baf89545878f858ed0f7fa10bfec7709196197d5"))
+
+)

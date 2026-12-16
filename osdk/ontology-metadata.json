@@ -2,7 +2,7 @@
   "actionTypes": {
     "archive-evidence-artifact": {
       "apiName": "archive-evidence-artifact",
-      "description": "Mark an evidence artifact as archived and link it to a completed measurement run.",
+      "description": "Marks an evidence artifact as archived, removing it from active review queues.",
       "displayName": "Archive Evidence Artifact",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "archived": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Archived",
+          "required": false,
+          "typeClasses": []
+        },
+        "artifactPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArtifactPath",
+          "required": true,
+          "typeClasses": []
+        },
         "artifactType": {
           "dataType": {
             "type": "string"
@@ -18,6 +36,15 @@
           "description": "",
           "displayName": "ArtifactType",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "capturedAt": {
@@ -83,15 +110,6 @@
             }
           }
         },
-        "filePath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FilePath",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -127,12 +145,21 @@
             }
           }
         },
-        "ticketRef": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TicketRef",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -160,7 +187,7 @@
     },
     "initiate-measurement-run": {
       "apiName": "initiate-measurement-run",
-      "description": "Start a new measurement run by invoking arb_measure.py and tracking its lifecycle.",
+      "description": "Creates a new measurement run record and begins capturing price observations across configured exchanges.",
       "displayName": "Initiate Measurement Run",
       "operations": [
         {
@@ -169,6 +196,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -176,15 +221,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "durationSeconds": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DurationSeconds",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -273,15 +309,33 @@
           },
           "description": "",
           "displayName": "ObservationCount",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "runTimestamp": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "startedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RunTimestamp",
+          "displayName": "StartedAt",
           "required": true,
           "typeClasses": []
         },
@@ -318,7 +372,7 @@
     },
     "record-price-observation": {
       "apiName": "record-price-observation",
-      "description": "Create a new price observation record from a public GET fetch, enforcing the private-observation invariant.",
+      "description": "Appends a new price observation to the current active measurement run with asset, exchange, and price data.",
       "displayName": "Record Price Observation",
       "operations": [
         {
@@ -334,6 +388,15 @@
           "description": "",
           "displayName": "AssetSymbol",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -360,6 +423,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "exchangeName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExchangeName",
           "required": true,
           "typeClasses": []
         },
@@ -440,7 +512,7 @@
           },
           "description": "",
           "displayName": "ObservedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "observedPrice": {
@@ -452,12 +524,21 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceEndpoint": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceEndpoint",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -485,7 +566,7 @@
     },
     "toggle-cron-job": {
       "apiName": "toggle-cron-job",
-      "description": "Enable or disable a scheduled cron job within the bot profile.",
+      "description": "Enables or disables a scheduled cron job within the bot profile.",
       "displayName": "Toggle Cron Job",
       "operations": [
         {
@@ -494,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -509,6 +599,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "enabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Enabled",
           "required": true,
           "typeClasses": []
         },
@@ -583,15 +682,6 @@
             }
           }
         },
-        "isEnabled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsEnabled",
-          "required": false,
-          "typeClasses": []
-        },
         "jobName": {
           "dataType": {
             "type": "string"
@@ -601,21 +691,39 @@
           "required": true,
           "typeClasses": []
         },
+        "lastRunAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastRunAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "scheduleExpression": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ScheduleExpression",
-          "required": true,
-          "typeClasses": []
-        },
-        "targetScript": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TargetScript",
           "required": true,
           "typeClasses": []
         },
@@ -643,7 +751,7 @@
     },
     "validate-worker-invariants": {
       "apiName": "validate-worker-invariants",
-      "description": "Assert that the worker facade holds no strategy, no market data, and no position.",
+      "description": "Runs invariant checks on the worker facade and updates the validation status.",
       "displayName": "Validate Worker Invariants",
       "operations": [
         {
@@ -652,6 +760,24 @@
         }
       ],
       "parameters": {
+        "buildTarget": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BuildTarget",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -741,40 +867,49 @@
             }
           }
         },
-        "holdsMarketData": {
+        "invariantsValid": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "HoldsMarketData",
+          "displayName": "InvariantsValid",
           "required": false,
           "typeClasses": []
         },
-        "holdsPosition": {
+        "lastValidatedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "HoldsPosition",
-          "required": false,
-          "typeClasses": []
-        },
-        "holdsStrategy": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "HoldsStrategy",
+          "displayName": "LastValidatedAt",
           "required": true,
           "typeClasses": []
         },
-        "runtime": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Runtime",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "platform": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Platform",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -794,15 +929,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "workerName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WorkerName",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.validate-worker-invariants",
@@ -811,117 +937,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-arbitrage under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "BotProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,19 +1048,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "scheduledJobs",
+          "apiName": "cronJobs",
           "cardinality": "MANY",
-          "displayName": "scheduledJobs",
-          "linkTypeRid": "ri.BotProfile.governs-profile.CronJob",
+          "displayName": "cronJobs",
+          "linkTypeRid": "ri.BotProfile.profile-contains-cron-job.CronJob",
           "objectTypeApiName": "CronJob",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostedFacades",
-          "cardinality": "MANY",
-          "displayName": "hostedFacades",
-          "linkTypeRid": "ri.BotProfile.hosts-facade.WorkerFacade",
-          "objectTypeApiName": "WorkerFacade",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.awai-arbitrage-observation-to-repository-anchor.BotProfile",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.awai-arbitrage-observation-to-canonical-parent.BotProfile",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -950,7 +1078,7 @@
         "aliases": [],
         "apiName": "BotProfile",
         "datasources": [],
-        "description": "The awai-arb itonami agent profile that governs the resident observation bot's behaviour and scheduling.",
+        "description": "The awai-arb agent profile that defines the resident bot's identity, skills, and scheduled jobs.",
         "displayName": "Bot Profile",
         "icon": {
           "color": "#2D72D2",
@@ -960,12 +1088,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "convertedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ConvertedAt",
-            "rid": "ri.BotProfile.convertedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BotProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1032,24 +1160,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.BotProfile.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "neverTrades": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "NeverTrades",
-            "rid": "ri.BotProfile.neverTrades",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BotProfile.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1074,6 +1190,30 @@
             },
             "displayName": "Rail",
             "rid": "ri.BotProfile.rail",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BotProfile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "statusLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "StatusLabel",
+            "rid": "ri.BotProfile.statusLabel",
             "status": {
               "type": "active"
             },
@@ -1114,7 +1254,7 @@
     "CronJob": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1123,12 +1263,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingProfile",
+          "apiName": "owningProfile",
           "cardinality": "ONE",
-          "displayName": "governingProfile",
+          "displayName": "owningProfile",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BotProfile.governs-profile.CronJob",
+          "linkTypeRid": "ri.BotProfile.profile-contains-cron-job.CronJob",
           "objectTypeApiName": "BotProfile",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "triggeredRuns",
+          "cardinality": "MANY",
+          "displayName": "triggeredRuns",
+          "linkTypeRid": "ri.CronJob.cron-job-triggers-measurement.MeasurementRun",
+          "objectTypeApiName": "MeasurementRun",
           "status": "ACTIVE"
         }
       ],
@@ -1136,7 +1284,7 @@
         "aliases": [],
         "apiName": "CronJob",
         "datasources": [],
-        "description": "A scheduled job entry in the bot's cron configuration that triggers measurement runs or summaries.",
+        "description": "A scheduled task within the bot profile that triggers measurement runs or summary generation.",
         "displayName": "Cron Job",
         "icon": {
           "color": "#2D72D2",
@@ -1146,6 +1294,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CronJob.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1164,6 +1324,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.CronJob.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "enabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Enabled",
+            "rid": "ri.CronJob.enabled",
             "status": {
               "type": "active"
             },
@@ -1206,18 +1378,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnabled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsEnabled",
-            "rid": "ri.CronJob.isEnabled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "jobName": {
             "dataType": {
               "type": "string"
@@ -1230,24 +1390,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scheduleExpression": {
+          "lastRunAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "ScheduleExpression",
-            "rid": "ri.CronJob.scheduleExpression",
+            "displayName": "LastRunAt",
+            "rid": "ri.CronJob.lastRunAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetScript": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetScript",
-            "rid": "ri.CronJob.targetScript",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CronJob.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CronJob.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scheduleExpression": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ScheduleExpression",
+            "rid": "ri.CronJob.scheduleExpression",
             "status": {
               "type": "active"
             },
@@ -1288,7 +1472,7 @@
     "EvidenceArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1297,10 +1481,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "documentedRuns",
-          "cardinality": "MANY",
-          "displayName": "documentedRuns",
-          "linkTypeRid": "ri.EvidenceArtifact.documents-run.MeasurementRun",
+          "apiName": "generatingRun",
+          "cardinality": "ONE",
+          "displayName": "generatingRun",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MeasurementRun.measurement-run-generates-evidence.EvidenceArtifact",
           "objectTypeApiName": "MeasurementRun",
           "status": "ACTIVE"
         }
@@ -1309,7 +1494,7 @@
         "aliases": [],
         "apiName": "EvidenceArtifact",
         "datasources": [],
-        "description": "A documentation artifact (screenshot, markdown note, or log) that records the state or outcome of an observation or measurement.",
+        "description": "A file artifact (screenshot, log, or data dump) that serves as proof of a measurement or system state.",
         "displayName": "Evidence Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1319,12 +1504,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "archived": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Archived",
+            "rid": "ri.EvidenceArtifact.archived",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "artifactPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArtifactPath",
+            "rid": "ri.EvidenceArtifact.artifactPath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "artifactType": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ArtifactType",
             "rid": "ri.EvidenceArtifact.artifactType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EvidenceArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1391,18 +1612,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "filePath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FilePath",
-            "rid": "ri.EvidenceArtifact.filePath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1415,12 +1624,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ticketRef": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TicketRef",
-            "rid": "ri.EvidenceArtifact.ticketRef",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EvidenceArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EvidenceArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1461,7 +1682,7 @@
     "MeasurementRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1470,29 +1691,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedObservations",
-          "cardinality": "MANY",
-          "displayName": "producedObservations",
-          "linkTypeRid": "ri.MeasurementRun.produces-observations.PriceObservation",
-          "objectTypeApiName": "PriceObservation",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "documentingArtifact",
+          "apiName": "triggeringJob",
           "cardinality": "ONE",
-          "displayName": "documentingArtifact",
+          "displayName": "triggeringJob",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EvidenceArtifact.documents-run.MeasurementRun",
-          "objectTypeApiName": "EvidenceArtifact",
+          "linkTypeRid": "ri.CronJob.cron-job-triggers-measurement.MeasurementRun",
+          "objectTypeApiName": "CronJob",
           "status": "ACTIVE"
         },
         {
           "apiName": "observations",
-          "cardinality": "ONE",
+          "cardinality": "MANY",
           "displayName": "observations",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PriceObservation.observes-asset.MeasurementRun",
+          "linkTypeRid": "ri.MeasurementRun.measurement-run-produces-observation.PriceObservation",
           "objectTypeApiName": "PriceObservation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "evidenceArtifacts",
+          "cardinality": "MANY",
+          "displayName": "evidenceArtifacts",
+          "linkTypeRid": "ri.MeasurementRun.measurement-run-generates-evidence.EvidenceArtifact",
+          "objectTypeApiName": "EvidenceArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "executingFacade",
+          "cardinality": "ONE",
+          "displayName": "executingFacade",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WorkerFacade.worker-facade-executes-measurement.MeasurementRun",
+          "objectTypeApiName": "WorkerFacade",
           "status": "ACTIVE"
         }
       ],
@@ -1500,7 +1729,7 @@
         "aliases": [],
         "apiName": "MeasurementRun",
         "datasources": [],
-        "description": "A single execution of the arb_measure.py script that produces a batch of price observations.",
+        "description": "A single execution of the arb_measure script that captures price data across exchanges.",
         "displayName": "Measurement Run",
         "icon": {
           "color": "#2D72D2",
@@ -1510,24 +1739,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.MeasurementRun.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MeasurementRun.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "durationSeconds": {
+          "completedAt": {
             "dataType": {
-              "type": "double"
+              "type": "timestamp"
             },
-            "displayName": "DurationSeconds",
-            "rid": "ri.MeasurementRun.durationSeconds",
+            "displayName": "CompletedAt",
+            "rid": "ri.MeasurementRun.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.MeasurementRun.createdAt",
             "status": {
               "type": "active"
             },
@@ -1594,12 +1835,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runTimestamp": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MeasurementRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MeasurementRun.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RunTimestamp",
-            "rid": "ri.MeasurementRun.runTimestamp",
+            "displayName": "StartedAt",
+            "rid": "ri.MeasurementRun.startedAt",
             "status": {
               "type": "active"
             },
@@ -1652,7 +1917,7 @@
     "PriceObservation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1665,15 +1930,7 @@
           "cardinality": "ONE",
           "displayName": "producingRun",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MeasurementRun.produces-observations.PriceObservation",
-          "objectTypeApiName": "MeasurementRun",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "observedInRuns",
-          "cardinality": "MANY",
-          "displayName": "observedInRuns",
-          "linkTypeRid": "ri.PriceObservation.observes-asset.MeasurementRun",
+          "linkTypeRid": "ri.MeasurementRun.measurement-run-produces-observation.PriceObservation",
           "objectTypeApiName": "MeasurementRun",
           "status": "ACTIVE"
         }
@@ -1682,7 +1939,7 @@
         "aliases": [],
         "apiName": "PriceObservation",
         "datasources": [],
-        "description": "A single recorded price-difference data point captured by the awai-arb bot via public GET requests.",
+        "description": "A single recorded price point for a spot asset on a specific exchange at a specific time.",
         "displayName": "Price Observation",
         "icon": {
           "color": "#2D72D2",
@@ -1698,6 +1955,18 @@
             },
             "displayName": "AssetSymbol",
             "rid": "ri.PriceObservation.assetSymbol",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PriceObservation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1734,6 +2003,18 @@
             },
             "displayName": "EntityId",
             "rid": "ri.PriceObservation.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "exchangeName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExchangeName",
+            "rid": "ri.PriceObservation.exchangeName",
             "status": {
               "type": "active"
             },
@@ -1800,12 +2081,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceEndpoint": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceEndpoint",
-            "rid": "ri.PriceObservation.sourceEndpoint",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PriceObservation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PriceObservation.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1846,7 +2139,7 @@
     "WorkerFacade": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1855,12 +2148,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostingProfile",
-          "cardinality": "ONE",
-          "displayName": "hostingProfile",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BotProfile.hosts-facade.WorkerFacade",
-          "objectTypeApiName": "BotProfile",
+          "apiName": "executedRuns",
+          "cardinality": "MANY",
+          "displayName": "executedRuns",
+          "linkTypeRid": "ri.WorkerFacade.worker-facade-executes-measurement.MeasurementRun",
+          "objectTypeApiName": "MeasurementRun",
           "status": "ACTIVE"
         }
       ],
@@ -1868,7 +2160,7 @@
         "aliases": [],
         "apiName": "WorkerFacade",
         "datasources": [],
-        "description": "The Cloudflare Worker edge facade that serves as the thin HTTP entry point for the application.",
+        "description": "The Tauri-based worker process that orchestrates measurement runs and enforces invariants.",
         "displayName": "Worker Facade",
         "icon": {
           "color": "#2D72D2",
@@ -1878,6 +2170,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "buildTarget": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BuildTarget",
+            "rid": "ri.WorkerFacade.buildTarget",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkerFacade.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1938,48 +2254,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "holdsMarketData": {
+          "invariantsValid": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HoldsMarketData",
-            "rid": "ri.WorkerFacade.holdsMarketData",
+            "displayName": "InvariantsValid",
+            "rid": "ri.WorkerFacade.invariantsValid",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "holdsPosition": {
+          "lastValidatedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "HoldsPosition",
-            "rid": "ri.WorkerFacade.holdsPosition",
+            "displayName": "LastValidatedAt",
+            "rid": "ri.WorkerFacade.lastValidatedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "holdsStrategy": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "HoldsStrategy",
-            "rid": "ri.WorkerFacade.holdsStrategy",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "runtime": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Runtime",
-            "rid": "ri.WorkerFacade.runtime",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkerFacade.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "platform": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Platform",
+            "rid": "ri.WorkerFacade.platform",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkerFacade.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2009,18 +2337,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workerName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkerName",
-            "rid": "ri.WorkerFacade.workerName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.WorkerFacade",
@@ -2028,54 +2344,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "awaiArbitrageObservationGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "awaiArbitrageObservationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.awai-arbitrage-observation-to-repository-anchor.BotProfile",
+          "objectTypeApiName": "BotProfile",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "awaiArbitrageObservationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "awaiArbitrageObservationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.awai-arbitrage-observation-to-canonical-parent.BotProfile",
+          "objectTypeApiName": "BotProfile",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiArbitrage",
-    "description": "Private price-difference observation domain for spot crypto and non-financial assets, modelling the resident bot, its measurement pipeline, and the evidence trail it records on a single Mac.",
+    "description": "Private price-difference observation ontology for the awai-arb resident bot that records spot crypto and non-financial price spreads without trading.",
     "displayName": "Awai Arbitrage Observation Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-arbitrage-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

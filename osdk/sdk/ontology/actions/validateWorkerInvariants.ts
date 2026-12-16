@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateWorkerInvariants {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    buildTarget: {
+      displayName: 'BuildTarget';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,28 +53,34 @@ export namespace validateWorkerInvariants {
       nullable: false;
       type: 'string';
     };
-    holdsMarketData: {
-      displayName: 'HoldsMarketData';
+    invariantsValid: {
+      displayName: 'InvariantsValid';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    holdsPosition: {
-      displayName: 'HoldsPosition';
+    lastValidatedAt: {
+      displayName: 'LastValidatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    holdsStrategy: {
-      displayName: 'HoldsStrategy';
+    platform: {
+      displayName: 'Platform';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'string';
     };
-    runtime: {
-      displayName: 'Runtime';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,18 +95,16 @@ export namespace validateWorkerInvariants {
       nullable: false;
       type: 'string';
     };
-    workerName: {
-      displayName: 'WorkerName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Assert that the worker facade holds no strategy, no market data, and no position.
+   * Runs invariant checks on the worker facade and updates the validation status.
    */
   export interface Params {
+    readonly buildTarget: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,25 +115,25 @@ export namespace validateWorkerInvariants {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly holdsMarketData?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly invariantsValid?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly holdsPosition?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastValidatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly holdsStrategy: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runtime: ActionParam.PrimitiveType<'string'>;
+    readonly platform: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assert that the worker facade holds no strategy, no market data, and no position.
+     * Runs invariant checks on the worker facade and updates the validation status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateWorkerInvariants.Params,
@@ -132,29 +148,31 @@ export namespace validateWorkerInvariants {
 }
 
 /**
- * Assert that the worker facade holds no strategy, no market data, and no position.
+ * Runs invariant checks on the worker facade and updates the validation status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} buildTarget
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [holdsMarketData]
- * @param {ActionParam.PrimitiveType<"boolean">} [holdsPosition]
- * @param {ActionParam.PrimitiveType<"boolean">} holdsStrategy
- * @param {ActionParam.PrimitiveType<"string">} runtime
+ * @param {ActionParam.PrimitiveType<"boolean">} [invariantsValid]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastValidatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} platform
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface validateWorkerInvariants extends ActionDefinition<validateWorkerInvariants.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateWorkerInvariants';
-    description: 'Assert that the worker facade holds no strategy, no market data, and no position.';
+    description: 'Runs invariant checks on the worker facade and updates the validation status.';
     displayName: 'Validate Worker Invariants';
     modifiedEntities: {
       WorkerFacade: {
