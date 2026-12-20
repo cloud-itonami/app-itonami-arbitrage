@@ -16,9 +16,17 @@ const dbl = () => ({ type: "double" as const });
 const bool = () => ({ type: "boolean" as const });
 const ts = () => ({ type: "timestamp" as const });
 
-const oneOf = (values: readonly string[] | string, ...rest: string[]) => ({
+const oneOf = (values: readonly string[]) => ({
   type: "oneOf" as const,
-  oneOf: (Array.isArray(values) ? values : [values, ...rest]).map((value) => ({
+  oneOf: values.map((value) => ({
+    label: value,
+    value: { type: "string" as const, string: value },
+  })),
+});
+
+const closedOneOf = (...values: string[]) => ({
+  type: "oneOf" as const,
+  oneOf: values.map((value) => ({
     label: value,
     value: { type: "string" as const, string: value },
   })),
@@ -699,9 +707,9 @@ export const actionRegisterArbitrageOpportunity = defineCreateObjectAction({
     complianceFrameworks: { type: "staticValue", staticValue: { type: "string", string: "NoExecution,EducationalOnly" } },
   },
   parameterConfiguration: {
-    kind: { required: true, allowedValues: oneOf("information", "goods", "procedural", "social") },
-    severity: { required: true, allowedValues: oneOf("low", "mid", "high", "critical") },
-    status: { required: true, allowedValues: oneOf("observed", "proposed") },
+    kind: { required: true, allowedValues: closedOneOf("information", "goods", "procedural", "social") },
+    severity: { required: true, allowedValues: closedOneOf("low", "mid", "high", "critical") },
+    status: { required: true, allowedValues: closedOneOf("observed", "proposed") },
   },
 });
 
@@ -733,7 +741,7 @@ export const actionPublishArbitrageSignal = defineCreateObjectAction({
     complianceFrameworks: { type: "staticValue", staticValue: { type: "string", string: "NoExecution,EducationalOnly" } },
   },
   parameterConfiguration: {
-    status: { required: true, allowedValues: oneOf("proposed", "published") },
+    status: { required: true, allowedValues: closedOneOf("proposed", "published") },
   },
 });
 
@@ -754,7 +762,7 @@ export const actionCreateTradeDesignDraft = defineCreateObjectAction({
     createdAt: { type: "currentTime" },
   },
   parameterConfiguration: {
-    side: { required: true, allowedValues: oneOf("buy", "sell", "research", "unspecified") },
+    side: { required: true, allowedValues: closedOneOf("buy", "sell", "research", "unspecified") },
   },
 });
 
@@ -769,7 +777,7 @@ export const actionReviewTradeDesignDraft = defineModifyObjectAction({
     executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
   },
   parameterConfiguration: {
-    state: { required: true, allowedValues: oneOf("reviewed", "rejected") },
+    state: { required: true, allowedValues: closedOneOf("reviewed", "rejected") },
   },
   parameterOrdering: ["objectToModifyParameter", "state", "reviewNote", "reviewedAt"],
 });
@@ -787,7 +795,7 @@ export const actionRecordDonationIntake = defineCreateObjectAction({
     executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
   },
   parameterConfiguration: {
-    status: { required: true, allowedValues: oneOf("recorded", "unknown") },
+    status: { required: true, allowedValues: closedOneOf("recorded", "unknown") },
   },
 });
 
@@ -804,8 +812,8 @@ export const actionAllocateRevenue = defineCreateObjectAction({
     executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
   },
   parameterConfiguration: {
-    purpose: { required: true, allowedValues: oneOf("runningCost", "reliefPool") },
-    status: { required: true, allowedValues: oneOf("recorded", "unknown") },
+    purpose: { required: true, allowedValues: closedOneOf("runningCost", "reliefPool") },
+    status: { required: true, allowedValues: closedOneOf("recorded", "unknown") },
   },
 });
 
