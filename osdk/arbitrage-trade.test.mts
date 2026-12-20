@@ -8,12 +8,22 @@ import {
   ARBITRAGE_EXECUTION,
   ARBITRAGE_GUARDRAILS,
   ARBITRAGE_PAPER_PNL_LABEL,
+  ARBITRAGE_PHASE_B_ALLOWLIST_STATUSES,
+  ARBITRAGE_PHASE_B_CAP_POLICY_STATUSES,
+  ARBITRAGE_PHASE_B_GATE_SCHEMA,
+  ARBITRAGE_PHASE_B_GATE_STATUSES,
+  ARBITRAGE_PHASE_B_GATES,
+  ARBITRAGE_PHASE_B_GUARDRAILS,
+  ARBITRAGE_PHASE_B_KILL_SWITCH_STATES,
+  ARBITRAGE_PHASE_B_VERDICTS,
   ARBITRAGE_PRICE_OBSERVATION_SCHEMA,
   ARBITRAGE_TRADE_ACTION_NAMES,
   ARBITRAGE_TRADE_FUNCTION_NAMES,
   ARBITRAGE_TRADE_IMPORTED_OBJECTS,
   ARBITRAGE_TRADE_LINKS,
   ARBITRAGE_TRADE_LOCAL_OBJECTS,
+  assertPhaseBGuardrails,
+  evaluatePhaseBActivation,
   findArbitrageSignalCandidates,
   proposalToOpportunity,
   tickToPriceObservations,
@@ -50,6 +60,7 @@ describe("reflected arbitrage-trade ontology", () => {
     assert.ok(compiled.importedOntology.objectTypes["gov.RepositoryAnchor"]);
     assert.ok(compiled.importedOntology.objectTypes["oac.SekaiShushuDomain"]);
     assert.deepEqual(ARBITRAGE_TRADE_LINKS.map((link) => link.apiName).sort(), [
+      "activation-cap-policy", "activation-gate-evaluations", "activation-kill-switch",
       "allocation-intake", "observation-venue", "opportunity-observations", "signal-observations",
       "signal-opportunity", "trade-design-market", "trade-design-signal", "trade-design-venue",
     ]);
@@ -187,6 +198,7 @@ describe("reflected arbitrage-trade ontology", () => {
     assert.deepEqual([...ARBITRAGE_TRADE_FUNCTION_NAMES], [
       "findArbitrageSignalCandidates", "summarizeSpreadDuration", "forecastPaperPnl", "checkRevenueLoop",
     ]);
+    assert.doesNotThrow(() => assertPhaseBGuardrails());
   });
 
   it("records provenance for Yataverse PR #456 and keeps worker compliance aligned", () => {
@@ -199,5 +211,143 @@ describe("reflected arbitrage-trade ontology", () => {
       governance: { complianceFrameworks: string[] };
     };
     assert.deepEqual(kotodama.governance.complianceFrameworks, [...ARBITRAGE_COMPLIANCE_FRAMEWORKS]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// ADR 0057 (AWAI-4556) Phase B gate mirror tests. Nothing here enables
+// execution: every path stays VALIDATE_ONLY and executionEnabled=false.
+// ---------------------------------------------------------------------------
+
+function phaseBInput(overrides: Partial<Parameters<typeof evaluatePhaseBActivation>[0]> = {}) {
+  return {
+    activationRequestId: "act-1", requiresOwner: true as boolean | null, execution: "none" as string | null, executionEnabled: false as boolean | null,
+    adrApprovalRef: "adr:0057", adrApprovalDigest: "sha256:adr",
+    s3GateReceiptRef: "receipt:s3-1", s3GateReceiptDigest: "sha256:s3",
+    legalReviewRef: "legal:review-1", legalReviewDigest: "sha256:legal",
+    venueId: "venue-a", asset: "BTC", capPolicyId: "cap-1", killSwitchId: "ks-1",
+    gateEvaluations: [{ gate: "S3", status: "satisfied", evidenceRef: "receipt:s3-1", evidenceDigest: "sha256:s3" }],
+    capPolicies: [{ capPolicyId: "cap-1", status: "active", perTradeLimit: 100, dailyLimit: 500, totalExposureLimit: 1000 }],
+    allowlistEntries: [
+      { kind: "venue", venueId: "venue-a", asset: null, status: "active" },
+      { kind: "asset", venueId: null, asset: "BTC", status: "active" },
+    ],
+    killSwitches: [{ killSwitchId: "ks-1", state: "released" }],
+    ...overrides,
+  };
+}
+
+describe("ADR 0057 Phase B gate mirror (AWAI-4556)", () => {
+  it("mirrors the five gate objects, three links and five actions with static guards", () => {
+    for (const name of ["GateEvaluation", "CapPolicy", "AllowlistEntry", "KillSwitch", "ActivationRequest"]) {
+      assert.ok(compiled.ontology.objectTypes[name], name);
+    }
+    for (const name of ["activation-gate-evaluations", "activation-cap-policy", "activation-kill-switch"]) {
+      assert.ok(compiled.ontology.linkTypes[name], name);
+    }
+    for (const name of ["record-gate-evaluation", "define-cap-policy", "register-allowlist-entry", "record-kill-switch", "request-activation"]) {
+      assert.ok(compiled.ontology.actionTypes[name], name);
+      const params = action(name).actionTypeLogic.validation.parameterValidations;
+      for (const guard of ["execution", "executionEnabled", "requiresOwner"]) assert.equal(params[guard], undefined, `${name}.${guard}`);
+    }
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.executionEnabled, false);
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.execution, "none");
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.activationRequiresOwner, true);
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.killSwitchDefault, "engaged");
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.killSwitchReleaseRequiresOwner, true);
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.unknownEvidenceIsNotReady, true);
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.readyMeansOwnerDecisionNotPermission, true);
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.actionMode, "VALIDATE_ONLY");
+    assert.deepEqual([...ARBITRAGE_PHASE_B_GATES], ["G0", "G1", "G2", "G3", "G4", "G5", "S3"]);
+    assert.deepEqual([...ARBITRAGE_PHASE_B_GATE_STATUSES], ["satisfied", "missing", "unknown", "failed"]);
+    assert.deepEqual([...ARBITRAGE_PHASE_B_VERDICTS], ["not-ready", "unknown", "ready-for-owner"]);
+    assert.deepEqual([...ARBITRAGE_PHASE_B_KILL_SWITCH_STATES], ["engaged", "released"]);
+    assert.deepEqual([...ARBITRAGE_PHASE_B_ALLOWLIST_STATUSES], ["active", "inactive", "revoked", "unknown"]);
+    assert.deepEqual([...ARBITRAGE_PHASE_B_CAP_POLICY_STATUSES], ["draft", "active", "revoked", "unknown"]);
+    assert.equal(ARBITRAGE_PHASE_B_GATE_SCHEMA, "awai-arb.phase-b-gate.v1");
+    const activation = body("request-activation").propertyValues;
+    assert.equal(activation.requiresOwner.staticValue.boolean, true);
+    assert.equal(activation.execution.staticValue.string, "none");
+    assert.equal(activation.executionEnabled.staticValue.boolean, false);
+    const gate = body("record-gate-evaluation").propertyValues;
+    assert.equal(gate.executionEnabled.staticValue.boolean, false);
+    assert.equal(gate.requiresOwner.staticValue.boolean, true);
+    assert.equal(gate.schemaVersion.staticValue.string, "awai-arb.phase-b-gate.v1");
+    assert.doesNotThrow(() => assertPhaseBGuardrails());
+  });
+
+  it("returns ready-for-owner only when every prerequisite is satisfied, never ready", () => {
+    assert.equal(evaluatePhaseBActivation(phaseBInput()), "ready-for-owner");
+    assert.ok(!ARBITRAGE_PHASE_B_VERDICTS.includes("ready" as never));
+  });
+
+  it("fails closed when ADR approval, S3 receipt or legal review is missing, blank or unknown", () => {
+    for (const field of ["adrApprovalRef", "adrApprovalDigest", "s3GateReceiptRef", "s3GateReceiptDigest", "legalReviewRef", "legalReviewDigest"] as const) {
+      assert.equal(evaluatePhaseBActivation(phaseBInput({ [field]: null })), "not-ready", `${field}=null`);
+      assert.equal(evaluatePhaseBActivation(phaseBInput({ [field]: "   " })), "not-ready", `${field}=blank`);
+    }
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ requiresOwner: null })), "unknown");
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ activationRequestId: "" })), "unknown");
+  });
+
+  it("requires S3 satisfied with the matching receipt digest", () => {
+    for (const status of ["missing", "unknown", "failed"]) {
+      assert.equal(evaluatePhaseBActivation(phaseBInput({ gateEvaluations: [{ gate: "S3", status, evidenceDigest: "sha256:s3" }] })), "not-ready", status);
+    }
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ gateEvaluations: [{ gate: "S3", status: "satisfied", evidenceDigest: "sha256:other" }] })), "not-ready");
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ gateEvaluations: [] })), "not-ready");
+  });
+
+  it("denies activation when caps are inactive, unknown, null or non-positive", () => {
+    for (const status of ["draft", "revoked", "unknown"]) {
+      assert.equal(evaluatePhaseBActivation(phaseBInput({ capPolicies: [{ capPolicyId: "cap-1", status, perTradeLimit: 100, dailyLimit: 500, totalExposureLimit: 1000 }] })), "not-ready", status);
+    }
+    for (const limit of ["perTradeLimit", "dailyLimit", "totalExposureLimit"] as const) {
+      const base = { capPolicyId: "cap-1", status: "active", perTradeLimit: 100, dailyLimit: 500, totalExposureLimit: 1000 };
+      for (const value of [null, 0, -1]) {
+        assert.equal(evaluatePhaseBActivation(phaseBInput({ capPolicies: [{ ...base, [limit]: value }] })), "not-ready", `${limit}=${value}`);
+      }
+    }
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ capPolicies: [] })), "not-ready");
+  });
+
+  it("denies activation for unlisted, inactive or unknown venue or asset", () => {
+    for (const status of ["inactive", "revoked", "unknown"]) {
+      assert.equal(evaluatePhaseBActivation(phaseBInput({ allowlistEntries: [
+        { kind: "venue", venueId: "venue-a", asset: null, status },
+        { kind: "asset", venueId: null, asset: "BTC", status: "active" },
+      ] })), "not-ready", `venue=${status}`);
+      assert.equal(evaluatePhaseBActivation(phaseBInput({ allowlistEntries: [
+        { kind: "venue", venueId: "venue-a", asset: null, status: "active" },
+        { kind: "asset", venueId: null, asset: "BTC", status },
+      ] })), "not-ready", `asset=${status}`);
+    }
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ venueId: "venue-unlisted" })), "not-ready");
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ asset: "ETH" })), "not-ready");
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ asset: null })), "not-ready");
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ allowlistEntries: [] })), "not-ready");
+  });
+
+  it("blocks activation while the kill switch is engaged, unknown or missing", () => {
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ killSwitches: [{ killSwitchId: "ks-1", state: "engaged" }] })), "not-ready");
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ killSwitches: [{ killSwitchId: "ks-1", state: null }] })), "not-ready");
+    assert.equal(evaluatePhaseBActivation(phaseBInput({ killSwitches: [] })), "not-ready");
+  });
+
+  it("keeps static guards unoverridable and records provenance for ADR 0057 and PR #456/#20", () => {
+    const provenance = JSON.parse(readFileSync(join(osdkDir, "arbitrage-trade-provenance.json"), "utf8")) as {
+      source: { pullRequest: number; mergeCommit: string; sha256: string; phaseBPullRequest: number; phaseBMergeCommit: string };
+      adr: { number: string; path: string; status: string };
+    };
+    assert.equal(provenance.source.pullRequest, 456);
+    assert.equal(provenance.source.mergeCommit, "c0fe68341d36c4244d17bfce272945db996dc726");
+    assert.equal(provenance.source.phaseBPullRequest, 20);
+    assert.equal(provenance.source.phaseBMergeCommit, "30ed359749eb61f99d47a94046972d704473240d");
+    assert.equal(provenance.adr.number, "0057");
+    assert.equal(provenance.adr.status, "Proposed");
+    assert.match(provenance.adr.path, /docs\/adr\/0057-donation-arbitrage-phase-b-execution-gates\.md$/);
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.executionEnabled, false);
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.execution, "none");
+    assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.activationRequiresOwner, true);
   });
 });

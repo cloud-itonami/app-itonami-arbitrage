@@ -5,11 +5,18 @@
     "pullRequest": 456,
     "mergeCommit": "c0fe68341d36c4244d17bfce272945db996dc726",
     "path": "ontology/arbitrage-trade/ontology.mts",
-    "sha256": "638c6866f01a8d5ec994910bcc3dfc4456feee907ac99b1a9d4c0625678438b0"
+    "sha256": "3ecfccd17a73195f11feb3bb65daa0ed5ca6d2c86100f1bbac1092adbcd54791",
+    "phaseBPolicySha256": "2a830a494447d36b2189963ec8cc75b6586f4a15ab4d18c7bff0a182fb643124",
+    "phaseA": {
+      "pullRequest": 456,
+      "mergeCommit": "c0fe68341d36c4244d17bfce272945db996dc726"
+    },
+    "phaseBPullRequest": 20,
+    "phaseBMergeCommit": "30ed359749eb61f99d47a94046972d704473240d"
   },
   "reflection": {
     "path": "osdk/ontology.mts",
-    "note": "Reflected as ontology-as-code in cloud-itonami/app-itonami-arbitrage with identical Yataverse apiNames, property names, and semantics. The repository's existing observation domain objects are retained and connected through the shared PriceObservation and action names."
+    "note": "Reflected as ontology-as-code in cloud-itonami/app-itonami-arbitrage with identical Yataverse apiNames, property names, and semantics. Phase A (PR #456 / #20) keeps the observation domain; Phase B (ADR 0057 / AWAI-4556) adds GateEvaluation, CapPolicy, AllowlistEntry, KillSwitch and ActivationRequest with static execution guards."
   },
   "foreignReferences": [
     {
@@ -21,5 +28,13 @@
       "owner": "cloud-itonami/app-itonami-torihiki"
     }
   ],
-  "sqlHome": "Yataverse Ontology SQL remains the SQL home; this repository carries the same object, link, and action model definitions and a TypeScript candidate-selection function."
+  "sqlHome": "Yataverse Ontology SQL remains the SQL home; this repository carries the same object, link, and action model definitions, the same static guards, and a TypeScript evaluatePhaseBActivation mirror.",
+  "adr": {
+    "number": "0057",
+    "repository": "network-awai/network-awai-apex",
+    "path": "docs/adr/0057-donation-arbitrage-phase-b-execution-gates.md",
+    "status": "Proposed",
+    "phase": "B",
+    "note": "Phase B gate definitions only. Activation stays requiresOwner=true and executionEnabled=false."
+  }
 }

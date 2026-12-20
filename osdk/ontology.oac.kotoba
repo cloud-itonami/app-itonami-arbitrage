@@ -88,6 +88,46 @@
     (:invariant "purpose is runningCost or reliefPool; liveRail=false; executionEnabled=false; intake total must equal allocation total.")
     (:meaning "ADR 0033 design-layer allocation record with no live money movement."))
 
+  (class :awai-arbitrage-observation/GateEvaluation
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/gateEvaluationId)
+    (:required [:awai-arbitrage-observation/gateEvaluationId :awai-arbitrage-observation/activationRequestId :awai-arbitrage-observation/gate :awai-arbitrage-observation/status :awai-arbitrage-observation/schemaVersion :awai-arbitrage-observation/executionEnabled :awai-arbitrage-observation/requiresOwner])
+    (:invariant "gate is G0|G1|G2|G3|G4|G5|S3; status is satisfied|missing|unknown|failed; executionEnabled=false; requiresOwner=true; missing or unknown is never ready.")
+    (:meaning "ADR 0057 read-only evaluation result of one ADR 0033 / ADR 0057 gate. A ready result is an input for an owner decision, not execution permission."))
+
+  (class :awai-arbitrage-observation/CapPolicy
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/capPolicyId)
+    (:required [:awai-arbitrage-observation/capPolicyId :awai-arbitrage-observation/perTradeLimit :awai-arbitrage-observation/dailyLimit :awai-arbitrage-observation/totalExposureLimit :awai-arbitrage-observation/status :awai-arbitrage-observation/requiresOwner :awai-arbitrage-observation/executionEnabled])
+    (:invariant "status is draft|active|revoked|unknown; null or non-positive limits never permit execution; requiresOwner=true; executionEnabled=false.")
+    (:meaning "ADR 0057 Phase B exposure limits (per-trade, daily, total exposure), governed values agents cannot change."))
+
+  (class :awai-arbitrage-observation/AllowlistEntry
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/allowlistEntryId)
+    (:required [:awai-arbitrage-observation/allowlistEntryId :awai-arbitrage-observation/kind :awai-arbitrage-observation/status :awai-arbitrage-observation/requiresOwner :awai-arbitrage-observation/executionEnabled])
+    (:invariant "kind is venue|asset; status is active|inactive|revoked|unknown; only active entries are usable; requiresOwner=true; executionEnabled=false.")
+    (:meaning "ADR 0057 Phase B venue or asset allowlist entry; unknown venues or assets are denied."))
+
+  (class :awai-arbitrage-observation/KillSwitch
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/killSwitchId)
+    (:required [:awai-arbitrage-observation/killSwitchId :awai-arbitrage-observation/state :awai-arbitrage-observation/scope :awai-arbitrage-observation/changedAt :awai-arbitrage-observation/changedBy :awai-arbitrage-observation/requiresOwner :awai-arbitrage-observation/executionEnabled])
+    (:invariant "state is engaged|released; default engaged (execution off); release requires owner decision; requiresOwner=true; executionEnabled=false.")
+    (:meaning "ADR 0057 Phase B kill switch state; engagement halts new orders."))
+
+  (class :awai-arbitrage-observation/ActivationRequest
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/activationRequestId)
+    (:required [:awai-arbitrage-observation/activationRequestId :awai-arbitrage-observation/adrApprovalRef :awai-arbitrage-observation/adrApprovalDigest :awai-arbitrage-observation/s3GateReceiptRef :awai-arbitrage-observation/s3GateReceiptDigest :awai-arbitrage-observation/legalReviewRef :awai-arbitrage-observation/legalReviewDigest :awai-arbitrage-observation/requiresOwner :awai-arbitrage-observation/execution :awai-arbitrage-observation/executionEnabled])
+    (:invariant "requiresOwner=true; execution=none; executionEnabled=false; missing evidence is not-ready and never grants execution.")
+    (:meaning "ADR 0057 Phase B activation request with ADR approval, S3 gate receipt and legal review references; never activates execution."))
+
   (class :awai-arbitrage-observation/EvidenceArtifact
     (:extends [:kotoba/Resource])
     (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
@@ -105,6 +145,21 @@
     (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/platform :awai-arbitrage-observation/buildTarget :awai-arbitrage-observation/lastValidatedAt :awai-arbitrage-observation/invariantsValid])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
     (:meaning "The Tauri-based worker process that orchestrates measurement runs and enforces invariants."))
+
+  (relation :awai-arbitrage-observation/activation-gate-evaluations
+    (:from :awai-arbitrage-observation/ActivationRequest)
+    (:to :awai-arbitrage-observation/GateEvaluation)
+    (:foreign-key :awai-arbitrage-observation/activationRequestId))
+
+  (relation :awai-arbitrage-observation/activation-cap-policy
+    (:from :awai-arbitrage-observation/ActivationRequest)
+    (:to :awai-arbitrage-observation/CapPolicy)
+    (:foreign-key :awai-arbitrage-observation/capPolicyId))
+
+  (relation :awai-arbitrage-observation/activation-kill-switch
+    (:from :awai-arbitrage-observation/ActivationRequest)
+    (:to :awai-arbitrage-observation/KillSwitch)
+    (:foreign-key :awai-arbitrage-observation/killSwitchId))
 
   (relation :awai-arbitrage-observation/profileContainsCronJob
     (:from :awai-arbitrage-observation/BotProfile)
@@ -228,6 +283,36 @@
     (:execution-protocol :validate-only)
     (:authority :none-data-only)
     (:meaning "Design-layer allocation to running cost or relief pool with no live money movement."))
+
+  (action :awai-arbitrage-observation/record-gate-evaluation
+    (:target :awai-arbitrage-observation/GateEvaluation)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Record one Phase B gate evaluation; missing or unknown evidence stays not-ready and a ready result never grants execution."))
+
+  (action :awai-arbitrage-observation/define-cap-policy
+    (:target :awai-arbitrage-observation/CapPolicy)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Record a Phase B cap policy draft; agents cannot change limits and execution stays disabled."))
+
+  (action :awai-arbitrage-observation/register-allowlist-entry
+    (:target :awai-arbitrage-observation/AllowlistEntry)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Record a Phase B venue or asset allowlist entry; only active entries are usable and execution stays disabled."))
+
+  (action :awai-arbitrage-observation/record-kill-switch
+    (:target :awai-arbitrage-observation/KillSwitch)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Record a Phase B kill switch state; engaged is the default and release requires an owner decision."))
+
+  (action :awai-arbitrage-observation/request-activation
+    (:target :awai-arbitrage-observation/ActivationRequest)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Record an owner-gated Phase B activation request; execution stays none and executionEnabled stays false."))
 
   (action :awai-arbitrage-observation/toggle-cron-job
     (:target :awai-arbitrage-observation/CronJob)

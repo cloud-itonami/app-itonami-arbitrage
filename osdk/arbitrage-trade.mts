@@ -10,6 +10,14 @@ import {
   ARBITRAGE_EXECUTION,
   ARBITRAGE_GUARDRAILS,
   ARBITRAGE_PAPER_PNL_LABEL,
+  ARBITRAGE_PHASE_B_ALLOWLIST_STATUSES,
+  ARBITRAGE_PHASE_B_CAP_POLICY_STATUSES,
+  ARBITRAGE_PHASE_B_GATE_SCHEMA,
+  ARBITRAGE_PHASE_B_GATE_STATUSES,
+  ARBITRAGE_PHASE_B_GATES,
+  ARBITRAGE_PHASE_B_GUARDRAILS,
+  ARBITRAGE_PHASE_B_KILL_SWITCH_STATES,
+  ARBITRAGE_PHASE_B_VERDICTS,
   ARBITRAGE_PRICE_OBSERVATION_SCHEMA,
 } from "./arbitrage-trade-policy.mts";
 
@@ -19,6 +27,14 @@ export {
   ARBITRAGE_EXECUTION,
   ARBITRAGE_GUARDRAILS,
   ARBITRAGE_PAPER_PNL_LABEL,
+  ARBITRAGE_PHASE_B_ALLOWLIST_STATUSES,
+  ARBITRAGE_PHASE_B_CAP_POLICY_STATUSES,
+  ARBITRAGE_PHASE_B_GATE_SCHEMA,
+  ARBITRAGE_PHASE_B_GATE_STATUSES,
+  ARBITRAGE_PHASE_B_GATES,
+  ARBITRAGE_PHASE_B_GUARDRAILS,
+  ARBITRAGE_PHASE_B_KILL_SWITCH_STATES,
+  ARBITRAGE_PHASE_B_VERDICTS,
   ARBITRAGE_PRICE_OBSERVATION_SCHEMA,
 };
 
@@ -30,6 +46,11 @@ export const ARBITRAGE_TRADE_ACTION_NAMES = Object.freeze([
   "review-trade-design-draft",
   "record-donation-intake",
   "allocate-revenue",
+  "record-gate-evaluation",
+  "define-cap-policy",
+  "register-allowlist-entry",
+  "record-kill-switch",
+  "request-activation",
 ] as const);
 
 export const ARBITRAGE_TRADE_LOCAL_OBJECTS = Object.freeze([
@@ -39,6 +60,11 @@ export const ARBITRAGE_TRADE_LOCAL_OBJECTS = Object.freeze([
   "TradeDesign",
   "DonationIntake",
   "RevenueAllocation",
+  "GateEvaluation",
+  "CapPolicy",
+  "AllowlistEntry",
+  "KillSwitch",
+  "ActivationRequest",
 ] as const);
 
 export const ARBITRAGE_TRADE_IMPORTED_OBJECTS = Object.freeze(["Market", "VenueStatus"] as const);
@@ -52,6 +78,9 @@ export const ARBITRAGE_TRADE_LINKS = Object.freeze([
   { apiName: "trade-design-market", sourceType: "TradeDesign", targetType: "Market", foreignKeyProperty: "marketId" },
   { apiName: "trade-design-venue", sourceType: "TradeDesign", targetType: "VenueStatus", foreignKeyProperty: "venueId" },
   { apiName: "allocation-intake", sourceType: "RevenueAllocation", targetType: "DonationIntake", foreignKeyProperty: "intakeId" },
+  { apiName: "activation-gate-evaluations", sourceType: "ActivationRequest", targetType: "GateEvaluation", foreignKeyProperty: "activationRequestId" },
+  { apiName: "activation-cap-policy", sourceType: "ActivationRequest", targetType: "CapPolicy", foreignKeyProperty: "capPolicyId" },
+  { apiName: "activation-kill-switch", sourceType: "ActivationRequest", targetType: "KillSwitch", foreignKeyProperty: "killSwitchId" },
 ] as const);
 
 export const ARBITRAGE_TRADE_FUNCTION_NAMES = Object.freeze([
@@ -290,4 +319,111 @@ export function arbitrageTradeModel(): {
   ontology?: { objectTypes?: Record<string, unknown>; actionTypes?: Record<string, unknown>; linkTypes?: Record<string, unknown> };
 } {
   return JSON.parse(readFileSync(new URL("./ontology.json", import.meta.url), "utf8"));
+}
+
+
+// ADR 0057 (AWAI-4556) Phase B gate evaluation, mirrored with identical
+// semantics to Yataverse evaluatePhaseBActivation. It is read-only: it returns a
+// verdict string and never enables execution. Missing or unknown evidence is
+// not-ready or unknown, never ready. ready-for-owner is an input for an owner
+// decision, not execution permission.
+export interface PhaseBGateEvaluation {
+  gate: string;
+  status: string | null;
+  evidenceRef?: string | null;
+  evidenceDigest?: string | null;
+}
+
+export interface PhaseBCapPolicy {
+  capPolicyId: string;
+  status: string | null;
+  perTradeLimit: number | null;
+  dailyLimit: number | null;
+  totalExposureLimit: number | null;
+}
+
+export interface PhaseBAllowlistEntry {
+  kind: string;
+  venueId?: string | null;
+  asset?: string | null;
+  status: string | null;
+}
+
+export interface PhaseBKillSwitch {
+  killSwitchId: string;
+  state: string | null;
+}
+
+export interface PhaseBActivationInput {
+  activationRequestId: string;
+  requiresOwner: boolean | null;
+  execution: string | null;
+  executionEnabled: boolean | null;
+  adrApprovalRef: string | null;
+  adrApprovalDigest: string | null;
+  s3GateReceiptRef: string | null;
+  s3GateReceiptDigest: string | null;
+  legalReviewRef: string | null;
+  legalReviewDigest: string | null;
+  venueId: string | null;
+  asset: string | null;
+  capPolicyId: string | null;
+  killSwitchId: string | null;
+  gateEvaluations: readonly PhaseBGateEvaluation[];
+  capPolicies: readonly PhaseBCapPolicy[];
+  allowlistEntries: readonly PhaseBAllowlistEntry[];
+  killSwitches: readonly PhaseBKillSwitch[];
+}
+
+function nonBlank(value: string | null | undefined): boolean {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function positiveFinite(value: number | null | undefined): boolean {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+/** Mirrors Yataverse evaluatePhaseBActivation (ADR 0057). Never returns ready; ready-for-owner only. */
+export function evaluatePhaseBActivation(input: PhaseBActivationInput): "not-ready" | "unknown" | "ready-for-owner" {
+  if (!input.activationRequestId || input.requiresOwner === null || input.requiresOwner === undefined) return "unknown";
+  if (input.requiresOwner !== true || input.execution !== "none" || input.executionEnabled !== false) return "not-ready";
+  if (!nonBlank(input.adrApprovalRef) || !nonBlank(input.adrApprovalDigest)) return "not-ready";
+  if (!nonBlank(input.s3GateReceiptRef) || !nonBlank(input.s3GateReceiptDigest)) return "not-ready";
+  if (!nonBlank(input.legalReviewRef) || !nonBlank(input.legalReviewDigest)) return "not-ready";
+  const s3 = input.gateEvaluations.some((gate) => gate.gate === "S3" && gate.status === "satisfied" && gate.evidenceDigest === input.s3GateReceiptDigest);
+  if (!s3) return "not-ready";
+  const cap = input.capPolicies.find((policy) => policy.capPolicyId === input.capPolicyId && policy.status === "active");
+  if (!cap || !positiveFinite(cap.perTradeLimit) || !positiveFinite(cap.dailyLimit) || !positiveFinite(cap.totalExposureLimit)) return "not-ready";
+  const venueAllowed = input.allowlistEntries.some((entry) => entry.kind === "venue" && entry.status === "active" && entry.venueId === input.venueId);
+  const assetAllowed = input.allowlistEntries.some((entry) => entry.kind === "asset" && entry.status === "active" && entry.asset === input.asset);
+  if (!venueAllowed || !assetAllowed) return "not-ready";
+  const killSwitch = input.killSwitches.find((entry) => entry.killSwitchId === input.killSwitchId);
+  if (!killSwitch || killSwitch.state !== "released") return "not-ready";
+  return "ready-for-owner";
+}
+
+/** ADR 0057 static guard check on the compiled mirror model. */
+export function assertPhaseBGuardrails(model = arbitrageTradeModel()): void {
+  if (ARBITRAGE_PHASE_B_GUARDRAILS.executionEnabled !== false || ARBITRAGE_PHASE_B_GUARDRAILS.execution !== "none") {
+    throw new Error("arbitrage-trade: Phase B execution must remain disabled");
+  }
+  if (ARBITRAGE_PHASE_B_GUARDRAILS.activationRequiresOwner !== true || ARBITRAGE_PHASE_B_GUARDRAILS.killSwitchDefault !== "engaged" || ARBITRAGE_PHASE_B_GUARDRAILS.killSwitchReleaseRequiresOwner !== true) {
+    throw new Error("arbitrage-trade: Phase B owner and kill switch guards drifted");
+  }
+  if (ARBITRAGE_PHASE_B_GATES.join(",") !== "G0,G1,G2,G3,G4,G5,S3") throw new Error("arbitrage-trade: Phase B gates drifted");
+  if (ARBITRAGE_PHASE_B_VERDICTS.join(",") !== "not-ready,unknown,ready-for-owner") throw new Error("arbitrage-trade: Phase B verdicts drifted");
+  const actionTypes = (model.ontology?.actionTypes ?? {}) as Record<string, { actionType?: { actionTypeLogic?: { validation?: { parameterValidations?: Record<string, unknown> }; logic?: { rules?: Array<{ addObjectRule?: { propertyValues?: Record<string, { staticValue?: { boolean?: boolean; string?: string } }> } }> } } } }>;
+  for (const name of ["record-gate-evaluation", "define-cap-policy", "register-allowlist-entry", "record-kill-switch", "request-activation"]) {
+    const action = actionTypes[name]?.actionType;
+    if (!action) throw new Error(`arbitrage-trade: Phase B action ${name} is missing`);
+    const params = action.actionTypeLogic?.validation?.parameterValidations ?? {};
+    for (const guard of ["execution", "executionEnabled", "requiresOwner"]) {
+      if (params[guard] !== undefined) throw new Error(`arbitrage-trade: ${name} exposes ${guard} as an override parameter`);
+    }
+  }
+  const activation = actionTypes["request-activation"]?.actionType?.actionTypeLogic?.logic?.rules?.[0]?.addObjectRule?.propertyValues;
+  if (!activation) throw new Error("arbitrage-trade: request-activation rule is missing");
+  if (activation.requiresOwner?.staticValue?.boolean !== true) throw new Error("arbitrage-trade: request-activation requiresOwner must be static true");
+  if (activation.execution?.staticValue?.string !== "none") throw new Error("arbitrage-trade: request-activation execution must be static none");
+  if (activation.executionEnabled?.staticValue?.boolean !== false) throw new Error("arbitrage-trade: request-activation executionEnabled must be static false");
 }

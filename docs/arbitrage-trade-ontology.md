@@ -73,3 +73,24 @@ permission, local storage only, and no network calls, posting, or mailing.
 
 Live trading or a live rail requires a separate owner-approved ADR and
 mainnet key custody; it is not part of this ontology.
+
+## Phase B activation gates (ADR 0057 / AWAI-4556)
+
+Phase B adds gate definitions only; execution remains `none` and
+`executionEnabled=false`. Objects: `GateEvaluation`, `CapPolicy`,
+`AllowlistEntry`, `KillSwitch`, `ActivationRequest`. Links:
+`activation-gate-evaluations`, `activation-cap-policy`,
+`activation-kill-switch`. Actions (all `VALIDATE_ONLY`, guards static):
+`record-gate-evaluation`, `define-cap-policy`, `register-allowlist-entry`,
+`record-kill-switch`, `request-activation`.
+
+`osdk/arbitrage-trade.mts` exposes the read-only `evaluatePhaseBActivation`
+mirror and `assertPhaseBGuardrails`. `evaluatePhaseBActivation` returns
+`not-ready` when any prerequisite is missing, unknown or inactive, `unknown`
+when `requiresOwner` is unknown, and `ready-for-owner` only when all are
+satisfied. A `ready-for-owner` verdict is an input for an owner decision, never
+execution permission. Yataverse Ontology SQL remains the SQL home; this repo
+carries the same definitions and semantics.
+
+Readiness checklist and remaining owner decisions:
+[arbitrage-trade-phase-b-readiness.md](arbitrage-trade-phase-b-readiness.md).
