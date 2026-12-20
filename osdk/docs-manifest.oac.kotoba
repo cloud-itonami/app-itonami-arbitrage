@@ -6,14 +6,14 @@
   (:schema-version "kotoba/oac/v1")
   (:authority "cloud-itonami/app-itonami-arbitrage")
   (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
-  (:md-count 8)
+  (:md-count 9)
   (:full-text-held false)
 
   (instance :gov/DocumentationArtifact :md/doc-1
     (:md/path "README.md")
     (:md/role :readme)
-    (:md/bytes 14619)
-    (:md/sha256 "10b4d381484fb7f589a6a3f809c82edbe30ca4154d4806ec878f7d1b3c2d9a5b"))
+    (:md/bytes 15339)
+    (:md/sha256 "3b30aff4615c27f6c4ff08d8f1f7300cb177765cdef65bdf4509a78b2f9394f8"))
 
   (instance :gov/DocumentationArtifact :md/doc-2
     (:md/path "docs/android-emulator-20261118.md")
@@ -56,5 +56,11 @@
     (:md/role :doc)
     (:md/bytes 3358)
     (:md/sha256 "33e3bea4d209e1bf757dfe49baf89545878f858ed0f7fa10bfec7709196197d5"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "docs/arbitrage-trade-ontology.md")
+    (:md/role :doc)
+    (:md/bytes 3886)
+    (:md/sha256 "66ad347df7565870c3eba3b91fc113be85d5639cf3e0dd6aee2d3bdeec280f26"))
 
 )

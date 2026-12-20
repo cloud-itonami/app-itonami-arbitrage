@@ -1,5 +1,11 @@
+export { allocateRevenue } from './actions/allocateRevenue.js';
 export { archiveEvidenceArtifact } from './actions/archiveEvidenceArtifact.js';
+export { createTradeDesignDraft } from './actions/createTradeDesignDraft.js';
 export { initiateMeasurementRun } from './actions/initiateMeasurementRun.js';
+export { publishArbitrageSignal } from './actions/publishArbitrageSignal.js';
+export { recordDonationIntake } from './actions/recordDonationIntake.js';
 export { recordPriceObservation } from './actions/recordPriceObservation.js';
+export { registerArbitrageOpportunity } from './actions/registerArbitrageOpportunity.js';
+export { reviewTradeDesignDraft } from './actions/reviewTradeDesignDraft.js';
 export { toggleCronJob } from './actions/toggleCronJob.js';
 export { validateWorkerInvariants } from './actions/validateWorkerInvariants.js';

@@ -7,10 +7,10 @@
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
   (:verification-state :hypothesis)
-  (:as-of "2026-12-16")
+  (:as-of "2026-12-20")
   (:authority "cloud-itonami/app-itonami-arbitrage")
   (:iri-base "https://itonami.cloud/ns/awai-arbitrage-observation#")
-  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba" "cloud-itonami/app-itonami-torihiki/app/osdk/ontology.mts"])
 
   (class :awai-arbitrage-observation/BotProfile
     (:extends [:kotoba/Resource])
@@ -18,8 +18,8 @@
     (:verification-state :hypothesis)
     (:primary-key :awai-arbitrage-observation/entityId)
     (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/profileName :awai-arbitrage-observation/rail :awai-arbitrage-observation/statusLabel])
-    (:invariant "Every PriceObservation must have a non-null producingRun link and isPrivate must be true (private observation posture per AWAI-3207).")
-    (:meaning "Ensures that every price observation is bound to exactly one measurement run and carries a private-observation flag."))
+    (:invariant "BotProfile.egressPermitted must be false; no action may trigger outbound publication or trade execution.")
+    (:meaning "The awai-arb agent profile that defines the resident bot's identity, skills, and scheduled jobs."))
 
   (class :awai-arbitrage-observation/CronJob
     (:extends [:kotoba/Resource])
@@ -43,10 +43,50 @@
     (:extends [:kotoba/Resource])
     (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
     (:verification-state :hypothesis)
-    (:primary-key :awai-arbitrage-observation/entityId)
-    (:required [:awai-arbitrage-observation/entityId :awai-arbitrage-observation/assetSymbol :awai-arbitrage-observation/exchangeName :awai-arbitrage-observation/observedPrice :awai-arbitrage-observation/observedAt :awai-arbitrage-observation/isPrivate])
-    (:invariant "Every EvidenceArtifact must be linked to exactly one MeasurementRun via measurementRunGeneratesEvidence.")
-    (:meaning "Tracks evidence artifacts back to their originating measurement run for auditability."))
+    (:primary-key :awai-arbitrage-observation/observationId)
+    (:required [:awai-arbitrage-observation/observationId :awai-arbitrage-observation/venue :awai-arbitrage-observation/asset :awai-arbitrage-observation/fetchedAt :awai-arbitrage-observation/fresh :awai-arbitrage-observation/comparable :awai-arbitrage-observation/schemaVersion])
+    (:invariant "Missing bid, ask, mid, last, spot, and spreadBps values stay null; unknown values are never zero-filled.")
+    (:meaning "Yataverse PR #456 observation record mapped from arb_measure.py under awai-arb.price-observation.v1."))
+
+  (class :awai-arbitrage-observation/ArbitrageOpportunity
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/opportunityId)
+    (:required [:awai-arbitrage-observation/opportunityId :awai-arbitrage-observation/title :awai-arbitrage-observation/kind :awai-arbitrage-observation/severity :awai-arbitrage-observation/status :awai-arbitrage-observation/executionEnabled :awai-arbitrage-observation/complianceFrameworks :awai-arbitrage-observation/requiresOwner])
+    (:invariant "executionEnabled=false; requiresOwner=true; complianceFrameworks=NoExecution,EducationalOnly.")
+    (:meaning "Observed or proposed price or non-financial asymmetry; design proposal only, never execution."))
+
+  (class :awai-arbitrage-observation/ArbitrageSignal
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/signalId)
+    (:required [:awai-arbitrage-observation/signalId :awai-arbitrage-observation/opportunityId :awai-arbitrage-observation/execution :awai-arbitrage-observation/paperPnlLabel :awai-arbitrage-observation/executionEnabled :awai-arbitrage-observation/complianceFrameworks])
+    (:invariant "execution=none; paperPnlLabel=estimation; executionEnabled=false; no guaranteed yield or investment advice.")
+    (:meaning "Proposal derived from fresh comparable observations; publication and estimation only."))
+
+  (class :awai-arbitrage-observation/TradeDesign
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/tradeDesignId)
+    (:required [:awai-arbitrage-observation/tradeDesignId :awai-arbitrage-observation/signalId :awai-arbitrage-observation/state :awai-arbitrage-observation/killSwitch :awai-arbitrage-observation/requiresOwner :awai-arbitrage-observation/execution :awai-arbitrage-observation/executionEnabled :awai-arbitrage-observation/complianceFrameworks])
+    (:invariant "Design-only draft; execution=none; requiresOwner=true; executionEnabled=false; no submit path.")
+    (:meaning "Design record linked to a signal and Torihiki Market reference."))
+
+  (class :awai-arbitrage-observation/DonationIntake
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/intakeId)
+    (:required [:awai-arbitrage-observation/intakeId :awai-arbitrage-observation/amount :awai-arbitrage-observation/asset :awai-arbitrage-observation/receiptCid :awai-arbitrage-observation/liveRail :awai-arbitrage-observation/requiresOwner :awai-arbitrage-observation/executionEnabled])
+    (:invariant "liveRail=false; requiresOwner=true; executionEnabled=false; no wallet, signing key, or money movement.")
+    (:meaning "ADR 0033 design-layer donation receipt reference."))
+
+  (class :awai-arbitrage-observation/RevenueAllocation
+    (:extends [:kotoba/Resource])
+    (:verification-state :hypothesis)
+    (:primary-key :awai-arbitrage-observation/allocationId)
+    (:required [:awai-arbitrage-observation/allocationId :awai-arbitrage-observation/intakeId :awai-arbitrage-observation/purpose :awai-arbitrage-observation/amount :awai-arbitrage-observation/liveRail :awai-arbitrage-observation/requiresOwner :awai-arbitrage-observation/executionEnabled])
+    (:invariant "purpose is runningCost or reliefPool; liveRail=false; executionEnabled=false; intake total must equal allocation total.")
+    (:meaning "ADR 0033 design-layer allocation record with no live money movement."))
 
   (class :awai-arbitrage-observation/EvidenceArtifact
     (:extends [:kotoba/Resource])
@@ -76,10 +116,48 @@
     (:to :awai-arbitrage-observation/MeasurementRun)
     (:foreign-key :awai-arbitrage-observation/entityId))
 
-  (relation :awai-arbitrage-observation/measurementRunProducesObservation
-    (:from :awai-arbitrage-observation/MeasurementRun)
+  (relation :awai-arbitrage-observation/opportunity-observations
+    (:from :awai-arbitrage-observation/ArbitrageOpportunity)
     (:to :awai-arbitrage-observation/PriceObservation)
-    (:foreign-key :awai-arbitrage-observation/entityId))
+    (:foreign-key :awai-arbitrage-observation/opportunityId))
+
+  (relation :awai-arbitrage-observation/signal-opportunity
+    (:from :awai-arbitrage-observation/ArbitrageSignal)
+    (:to :awai-arbitrage-observation/ArbitrageOpportunity)
+    (:foreign-key :awai-arbitrage-observation/opportunityId))
+
+  (relation :awai-arbitrage-observation/signal-observations
+    (:from :awai-arbitrage-observation/ArbitrageSignal)
+    (:to :awai-arbitrage-observation/PriceObservation)
+    (:foreign-key :awai-arbitrage-observation/signalId))
+
+  (cross-relation :awai-arbitrage-observation/observation-venue
+    (:from :awai-arbitrage-observation/PriceObservation)
+    (:target-ontology "cloud-itonami/app-itonami-torihiki")
+    (:to :torihiki/VenueStatus)
+    (:foreign-key :awai-arbitrage-observation/venueId))
+
+  (relation :awai-arbitrage-observation/trade-design-signal
+    (:from :awai-arbitrage-observation/TradeDesign)
+    (:to :awai-arbitrage-observation/ArbitrageSignal)
+    (:foreign-key :awai-arbitrage-observation/signalId))
+
+  (cross-relation :awai-arbitrage-observation/trade-design-market
+    (:from :awai-arbitrage-observation/TradeDesign)
+    (:target-ontology "cloud-itonami/app-itonami-torihiki")
+    (:to :torihiki/Market)
+    (:foreign-key :awai-arbitrage-observation/marketId))
+
+  (cross-relation :awai-arbitrage-observation/trade-design-venue
+    (:from :awai-arbitrage-observation/TradeDesign)
+    (:target-ontology "cloud-itonami/app-itonami-torihiki")
+    (:to :torihiki/VenueStatus)
+    (:foreign-key :awai-arbitrage-observation/venueId))
+
+  (relation :awai-arbitrage-observation/allocation-intake
+    (:from :awai-arbitrage-observation/RevenueAllocation)
+    (:to :awai-arbitrage-observation/DonationIntake)
+    (:foreign-key :awai-arbitrage-observation/intakeId))
 
   (relation :awai-arbitrage-observation/measurementRunGeneratesEvidence
     (:from :awai-arbitrage-observation/MeasurementRun)
@@ -111,9 +189,45 @@
 
   (action :awai-arbitrage-observation/record-price-observation
     (:target :awai-arbitrage-observation/PriceObservation)
-    (:execution-protocol :validate-only-then-execute)
+    (:execution-protocol :validate-only)
     (:authority :none-data-only)
-    (:meaning "Appends a new price observation to the current active measurement run with asset, exchange, and price data."))
+    (:meaning "Design-layer VALIDATE_ONLY record of a price observation; missing values stay null."))
+
+  (action :awai-arbitrage-observation/register-arbitrage-opportunity
+    (:target :awai-arbitrage-observation/ArbitrageOpportunity)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Design-layer VALIDATE_ONLY record of an observed or proposed opportunity; no execution is authorized."))
+
+  (action :awai-arbitrage-observation/publish-arbitrage-signal
+    (:target :awai-arbitrage-observation/ArbitrageSignal)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Proposal-only signal publication with execution none and paper PnL labelled estimation."))
+
+  (action :awai-arbitrage-observation/create-trade-design-draft
+    (:target :awai-arbitrage-observation/TradeDesign)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Create a design-only draft; owner gate stays true and execution stays none."))
+
+  (action :awai-arbitrage-observation/review-trade-design-draft
+    (:target :awai-arbitrage-observation/TradeDesign)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Record review of a design-only draft without activating execution or clearing the owner gate."))
+
+  (action :awai-arbitrage-observation/record-donation-intake
+    (:target :awai-arbitrage-observation/DonationIntake)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Design-layer donation receipt record with no wallet, signing key, or live rail."))
+
+  (action :awai-arbitrage-observation/allocate-revenue
+    (:target :awai-arbitrage-observation/RevenueAllocation)
+    (:execution-protocol :validate-only)
+    (:authority :none-data-only)
+    (:meaning "Design-layer allocation to running cost or relief pool with no live money movement."))
 
   (action :awai-arbitrage-observation/toggle-cron-job
     (:target :awai-arbitrage-observation/CronJob)

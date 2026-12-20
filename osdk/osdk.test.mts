@@ -21,8 +21,8 @@ describe("cloud-itonami/app-itonami-arbitrage Palantir OSDK & Kotoba OaC", () =>
     assert.match(manifest.ontologySha256, /^[0-9a-f]{64}$/);
     assert.match(manifest.sdkTreeSha256, /^[0-9a-f]{64}$/);
     assert.ok(manifest.fileCount >= 6);
-    assert.ok(summary.objectTypes.length >= 3);
-    assert.ok(summary.actionTypes.length >= 3);
+    assert.ok(summary.objectTypes.length >= 11);
+    assert.ok(summary.actionTypes.length >= 11);
     assert.ok(summary.linkTypes.length >= 2);
     assert.equal(summary.kotobaOacPresent, true);
 
@@ -33,6 +33,8 @@ describe("cloud-itonami/app-itonami-arbitrage Palantir OSDK & Kotoba OaC", () =>
       assert.equal(summary.interfaceTypes.length, 0, "Zero duplicate local interfaces in cross-ontology mode");
       assert.ok(summary.importedInterfaceTypes.includes("gov.DomainGovernedArtifact"));
       assert.ok(summary.importedObjectTypes.includes("gov.RepositoryAnchor"));
+      assert.ok(summary.importedObjectTypes.includes("Market"));
+      assert.ok(summary.importedObjectTypes.includes("VenueStatus"));
       assert.ok(summary.crossOntologyLinks.length >= 2, "Expected >= 2 cross-ontology defineLinks");
       assert.equal(summary.docsManifestPresent, true);
       assert.match(oacTxt, /\(:imports \[/);

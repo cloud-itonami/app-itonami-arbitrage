@@ -1,0 +1,25 @@
+{
+  "id": "arbitrage-trade",
+  "source": {
+    "repository": "network-awai/app-itonami-yataverse",
+    "pullRequest": 456,
+    "mergeCommit": "c0fe68341d36c4244d17bfce272945db996dc726",
+    "path": "ontology/arbitrage-trade/ontology.mts",
+    "sha256": "638c6866f01a8d5ec994910bcc3dfc4456feee907ac99b1a9d4c0625678438b0"
+  },
+  "reflection": {
+    "path": "osdk/ontology.mts",
+    "note": "Reflected as ontology-as-code in cloud-itonami/app-itonami-arbitrage with identical Yataverse apiNames, property names, and semantics. The repository's existing observation domain objects are retained and connected through the shared PriceObservation and action names."
+  },
+  "foreignReferences": [
+    {
+      "objectType": "Market",
+      "owner": "cloud-itonami/app-itonami-torihiki"
+    },
+    {
+      "objectType": "VenueStatus",
+      "owner": "cloud-itonami/app-itonami-torihiki"
+    }
+  ],
+  "sqlHome": "Yataverse Ontology SQL remains the SQL home; this repository carries the same object, link, and action model definitions and a TypeScript candidate-selection function."
+}

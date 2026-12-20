@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CronJob } from './CronJob.js';
-import type { PriceObservation } from './PriceObservation.js';
 import type { EvidenceArtifact } from './EvidenceArtifact.js';
 import type { WorkerFacade } from './WorkerFacade.js';
 import type {
@@ -38,7 +37,6 @@ export namespace MeasurementRun {
   export interface Links {
     readonly evidenceArtifacts: EvidenceArtifact.ObjectSet;
     readonly executingFacade: $SingleLinkAccessor<WorkerFacade>;
-    readonly observations: PriceObservation.ObjectSet;
     readonly triggeringJob: $SingleLinkAccessor<CronJob>;
   }
 
@@ -174,7 +172,6 @@ export interface MeasurementRun extends $ObjectTypeDefinition {
     links: {
       evidenceArtifacts: $ObjectMetadata.Link<EvidenceArtifact, true>;
       executingFacade: $ObjectMetadata.Link<WorkerFacade, false>;
-      observations: $ObjectMetadata.Link<PriceObservation, true>;
       triggeringJob: $ObjectMetadata.Link<CronJob, false>;
     };
     pluralDisplayName: '';
