@@ -22,6 +22,16 @@ that is a thin edge facade.** It holds no strategy, no market data, and no
 position. Every arbitrage decision it exists to surface is computed somewhere
 else and arrives over XRPC.
 
+The repository also carries the ADR 0033 Phase A arbitrage-trade ontology as
+ontology-as-code in [`osdk/ontology.mts`](osdk/ontology.mts), reflected from
+`network-awai/app-itonami-yataverse` PR #456 (merge commit
+`c0fe68341d36c4244d17bfce272945db996dc726`). See
+[`docs/arbitrage-trade-ontology.md`](docs/arbitrage-trade-ontology.md) for the
+local versus imported objects, the `NoExecution` / `EducationalOnly` boundary,
+the read-only function contracts, and the connection to the private
+`awai-arb.price-observation.v1` observation records. Live trading or a live
+rail is not enabled and requires a separate owner-approved ADR.
+
 | | |
 |---|---|
 | repo | `network-awai/app-itonami-arbitrage` (west path still `orgs/cloud-itonami/ao-arbitrage` until the manifest is updated) |
@@ -42,7 +52,7 @@ than enforced in code, so it is worth reading before anything else.
 > You RECORD observation data only — you NEVER execute trades. You have no
 > broker bindings, no exchange API keys, no order routing.
 
-That claim is currently true by *absence*: there is no broker client, no
+That claim is true by *absence*: there is no broker client, no
 signing key, no order type, and no credential binding anywhere in this repo.
 The only outbound call this repo has ever contained was a POST to an MCP
 router, in a SvelteKit server route
@@ -52,9 +62,10 @@ of the 2026-08-26 Svelte→ClojureScript frontend migration (see
 [Where the code actually runs](#where-the-code-actually-runs)), but it is
 **not wired into any build or Worker entry point today** — the Worker now
 serves static assets only, so this repo currently makes **no** outbound calls
-at all, not even the ones that used to 500. Nothing in the repo *asserts* the
-NoExecution boundary; nothing tests it either. If execution is ever added
-upstream, this repo will not notice.
+at all, not even the ones that used to 500. Since 2026-12-20,
+`osdk/arbitrage-trade-policy.mts` and `osdk/arbitrage-trade.test.mts` assert
+`executionEnabled=false`, `execution=none`, `NoExecution`, and `EducationalOnly`,
+including that those guards cannot be supplied as action parameters.
 
 Since 2026-11-22 (AWAI-3207) the same file limits the scope to spot crypto-assets
 and things that are not financial instruments; the securities, futures and FX

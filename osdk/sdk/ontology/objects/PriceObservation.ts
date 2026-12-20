@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MeasurementRun } from './MeasurementRun.js';
+import type { ArbitrageOpportunity } from './ArbitrageOpportunity.js';
+import type { ArbitrageSignal } from './ArbitrageSignal.js';
+import type { VenueStatus } from './VenueStatus.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,117 +19,154 @@ import type {
 
 export namespace PriceObservation {
   export type PropertyKeys =
-    | 'assetSymbol'
-    | 'canonicalTargetId'
-    | 'createdAt'
-    | 'egressPermitted'
-    | 'entityId'
-    | 'exchangeName'
-    | 'executionMode'
-    | 'governanceStatus'
-    | 'isPrivate'
-    | 'observedAt'
-    | 'observedPrice'
-    | 'ontologyVerificationState'
-    | 'repositoryAnchorId'
-    | 'updatedAt'
-    | 'validationDigest';
+    | 'ask'
+    | 'asset'
+    | 'bid'
+    | 'comparable'
+    | 'evidenceCid'
+    | 'fetchedAt'
+    | 'fresh'
+    | 'last'
+    | 'marketId'
+    | 'mid'
+    | 'observationId'
+    | 'opportunityId'
+    | 'schemaVersion'
+    | 'signalId'
+    | 'sourceUrl'
+    | 'spot'
+    | 'spreadBps'
+    | 'unknownReason'
+    | 'venue'
+    | 'venueId';
 
   export interface Links {
-    readonly producingRun: $SingleLinkAccessor<MeasurementRun>;
+    readonly opportunity: $SingleLinkAccessor<ArbitrageOpportunity>;
+    readonly signal: $SingleLinkAccessor<ArbitrageSignal>;
+    readonly venue: $SingleLinkAccessor<VenueStatus>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetSymbol'
+     *   display name: 'Ask'
      */
-    readonly assetSymbol: $PropType['string'] | undefined;
+    readonly ask: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CanonicalTargetId'
+     *   display name: 'Asset'
      */
-    readonly canonicalTargetId: $PropType['string'] | undefined;
+    readonly asset: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'Bid'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly bid: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'Comparable'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly comparable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EvidenceCid'
      */
-    readonly entityId: $PropType['string'];
+    readonly evidenceCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExchangeName'
+     *   display name: 'FetchedAt'
      */
-    readonly exchangeName: $PropType['string'] | undefined;
+    readonly fetchedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'Fresh'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly fresh: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceStatus'
+     *   display name: 'Last'
      */
-    readonly governanceStatus: $PropType['string'] | undefined;
+    readonly last: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPrivate'
+     *   display name: 'MarketId'
      */
-    readonly isPrivate: $PropType['boolean'] | undefined;
+    readonly marketId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedAt'
+     *   display name: 'Mid'
      */
-    readonly observedAt: $PropType['timestamp'] | undefined;
+    readonly mid: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservedPrice'
+     *   display name: 'ObservationId'
      */
-    readonly observedPrice: $PropType['double'] | undefined;
+    readonly observationId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'OntologyVerificationState'
+     *   display name: 'OpportunityId'
      */
-    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    readonly opportunityId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RepositoryAnchorId'
+     *   display name: 'SchemaVersion'
      */
-    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    readonly schemaVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UpdatedAt'
+     *   display name: 'SignalId'
      */
-    readonly updatedAt: $PropType['timestamp'] | undefined;
+    readonly signalId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ValidationDigest'
+     *   display name: 'SourceUrl'
      */
-    readonly validationDigest: $PropType['string'] | undefined;
+    readonly sourceUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Spot'
+     */
+    readonly spot: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpreadBps'
+     */
+    readonly spreadBps: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnknownReason'
+     */
+    readonly unknownReason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Venue'
+     */
+    readonly venue: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VenueId'
+     */
+    readonly venueId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -149,16 +188,16 @@ export interface PriceObservation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PriceObservation';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'observationId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PriceObservation.ObjectSet;
     props: PriceObservation.Props;
     linksType: PriceObservation.Links;
     strictProps: PriceObservation.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'observationId';
     apiName: 'PriceObservation';
-    description: 'A single recorded price point for a spot asset on a specific exchange at a specific time.';
+    description: 'One observed venue/asset quote under awai-arb.price-observation.v1. Missing prices remain null and unknown values are never zero-filled.';
     displayName: 'Price Observation';
     icon: {
       type: 'blueprint';
@@ -166,113 +205,141 @@ export interface PriceObservation extends $ObjectTypeDefinition {
       name: 'cube';
     };
     implements: [];
-    interfaceMap: {
-      'gov.DomainGovernedArtifact': {};
-    };
-    inverseInterfaceMap: {
-      'gov.DomainGovernedArtifact': {};
-    };
+    interfaceMap: {};
+    inverseInterfaceMap: {};
     links: {
-      producingRun: $ObjectMetadata.Link<MeasurementRun, false>;
+      opportunity: $ObjectMetadata.Link<ArbitrageOpportunity, false>;
+      signal: $ObjectMetadata.Link<ArbitrageSignal, false>;
+      venue: $ObjectMetadata.Link<VenueStatus, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'observationId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssetSymbol'
+       *   display name: 'Ask'
        */
-      assetSymbol: $PropertyDef<'string', 'nullable', 'single'>;
+      ask: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CanonicalTargetId'
+       *   display name: 'Asset'
        */
-      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      asset: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'Bid'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      bid: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'Comparable'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      comparable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EvidenceCid'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      evidenceCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExchangeName'
+       *   display name: 'FetchedAt'
        */
-      exchangeName: $PropertyDef<'string', 'nullable', 'single'>;
+      fetchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'Fresh'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      fresh: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceStatus'
+       *   display name: 'Last'
        */
-      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      last: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPrivate'
+       *   display name: 'MarketId'
        */
-      isPrivate: $PropertyDef<'boolean', 'nullable', 'single'>;
+      marketId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedAt'
+       *   display name: 'Mid'
        */
-      observedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      mid: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservedPrice'
+       *   display name: 'ObservationId'
        */
-      observedPrice: $PropertyDef<'double', 'nullable', 'single'>;
+      observationId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OntologyVerificationState'
+       *   display name: 'OpportunityId'
        */
-      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      opportunityId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepositoryAnchorId'
+       *   display name: 'SchemaVersion'
        */
-      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UpdatedAt'
+       *   display name: 'SignalId'
        */
-      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      signalId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ValidationDigest'
+       *   display name: 'SourceUrl'
        */
-      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Spot'
+       */
+      spot: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpreadBps'
+       */
+      spreadBps: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnknownReason'
+       */
+      unknownReason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Venue'
+       */
+      venue: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VenueId'
+       */
+      venueId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.PriceObservation';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'observationId';
     type: 'object';
     visibility: undefined;
   };
@@ -282,7 +349,7 @@ export const PriceObservation = {
   type: 'object',
   apiName: 'PriceObservation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'observationId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PriceObservation',

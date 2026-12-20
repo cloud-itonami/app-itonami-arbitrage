@@ -4,6 +4,7 @@ import {
   OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
+  defineModifyObjectAction,
   defineObject,
   importOntologyEntity,
   importSharedPropertyType,
@@ -15,12 +16,13 @@ const dbl = () => ({ type: "double" as const });
 const bool = () => ({ type: "boolean" as const });
 const ts = () => ({ type: "timestamp" as const });
 
-const oneOf = (values: readonly string[]) => ({
+const oneOf = (values: readonly string[] | string, ...rest: string[]) => ({
   type: "oneOf" as const,
-  oneOf: values.map((value) => ({
+  oneOf: (Array.isArray(values) ? values : [values, ...rest]).map((value) => ({
     label: value,
     value: { type: "string" as const, string: value },
   })),
+  otherValueAllowed: false,
 });
 
 const reqStr = () => ({ customParameterType: "string" as const, required: true });
@@ -112,6 +114,58 @@ export const extCanonicalParent = {
 } as const;
 importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
+// Torihiki owns Market and VenueStatus. Import their API shape as foreign
+// references; rows remain in the Torihiki store, never in this ontology.
+export const extMarket = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "Market",
+  displayName: "Market",
+  pluralDisplayName: "Markets",
+  primaryKeyPropertyApiName: "marketId",
+  titlePropertyApiName: "symbol",
+  properties: [
+    { apiName: "marketId", type: "string", displayName: "Market ID" },
+    { apiName: "venueId", type: "string", displayName: "Venue ID" },
+    { apiName: "symbol", type: "string", displayName: "Symbol" },
+    { apiName: "markPrice", type: "integer", displayName: "Mark Price" },
+    { apiName: "oraclePrice", type: "integer", displayName: "Oracle Price" },
+    { apiName: "lastPrice", type: "integer", displayName: "Last Trade" },
+    { apiName: "openInterest", type: "integer", displayName: "Open Interest" },
+    { apiName: "fundingRate", type: "integer", displayName: "Funding Rate" },
+    { apiName: "maxLeverage", type: "integer", displayName: "Max Leverage" },
+    { apiName: "oracleStale", type: "boolean", displayName: "Oracle Stale" },
+    { apiName: "oraclePublishers", type: "integer", displayName: "Oracle Publishers" },
+    { apiName: "spread", type: "integer", displayName: "Spread" },
+    { apiName: "dataLoaded", type: "boolean", displayName: "Data Loaded" },
+    { apiName: "readAt", type: "string", displayName: "Last Read" },
+  ],
+} as const;
+importOntologyEntity(extMarket as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extVenueStatus = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "VenueStatus",
+  displayName: "Venue Status",
+  pluralDisplayName: "Venue Statuses",
+  primaryKeyPropertyApiName: "venueId",
+  titlePropertyApiName: "chainId",
+  properties: [
+    { apiName: "venueId", type: "string", displayName: "Venue ID" },
+    { apiName: "chainId", type: "string", displayName: "Chain ID" },
+    { apiName: "height", type: "integer", displayName: "Height" },
+    { apiName: "consensus", type: "string", displayName: "Consensus" },
+    { apiName: "collateral", type: "string", displayName: "Collateral" },
+    { apiName: "stateRoot", type: "string", displayName: "State Root" },
+    { apiName: "singleSequencer", type: "boolean", displayName: "Single Sequencer" },
+    { apiName: "unbackedCollateral", type: "boolean", displayName: "Unbacked Collateral" },
+    { apiName: "warningsJson", type: "string", displayName: "Warnings" },
+    { apiName: "dataLoaded", type: "boolean", displayName: "Data Loaded" },
+    { apiName: "endpoint", type: "string", displayName: "Endpoint" },
+    { apiName: "readAt", type: "string", displayName: "Last Read" },
+  ],
+} as const;
+importOntologyEntity(extVenueStatus as unknown as Parameters<typeof importOntologyEntity>[0]);
+
 const interfaceMapping = [
   {
     implements: extDomainGovernedArtifact as unknown as InterfaceType,
@@ -201,30 +255,164 @@ export const objMeasurementRun = defineObject({
   },
 });
 
+// Reflected from Yataverse PR #456. This replaces the earlier observation
+// projection while preserving the awai-arb.price-observation.v1 semantics:
+// missing prices stay null and unknown values are never zero-filled.
 export const objPriceObservation = defineObject({
   apiName: "PriceObservation",
   displayName: "Price Observation",
   pluralDisplayName: "Price Observations",
-  description: "A single recorded price point for a spot asset on a specific exchange at a specific time.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
+  description: "One observed venue/asset quote under awai-arb.price-observation.v1. Missing prices remain null and unknown values are never zero-filled.",
+  primaryKeyPropertyApiName: "observationId",
+  titlePropertyApiName: "observationId",
   properties: {
-    entityId: str(),
-    assetSymbol: str(),
-    exchangeName: str(),
-    observedPrice: dbl(),
-    observedAt: ts(),
-    isPrivate: bool(),
-    repositoryAnchorId: str(),
-    canonicalTargetId: str(),
-    ontologyVerificationState: str(),
-    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
-    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
-    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
-    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    observationId: str(),
+    opportunityId: str(),
+    signalId: str(),
+    venue: str(),
+    venueId: str(),
+    asset: str(),
+    marketId: str(),
+    bid: dbl(),
+    ask: dbl(),
+    mid: dbl(),
+    last: dbl(),
+    spot: dbl(),
+    fetchedAt: ts(),
+    fresh: bool(),
+    comparable: bool(),
+    spreadBps: dbl(),
+    schemaVersion: str(),
+    sourceUrl: str(),
+    evidenceCid: str(),
+    unknownReason: str(),
+  },
+});
+
+export const objArbitrageOpportunity = defineObject({
+  apiName: "ArbitrageOpportunity",
+  displayName: "Arbitrage Opportunity",
+  pluralDisplayName: "Arbitrage Opportunities",
+  description: "Observed or proposed price or non-financial asymmetry. Phase A records a design proposal only; it never grants execution.",
+  primaryKeyPropertyApiName: "opportunityId",
+  titlePropertyApiName: "title",
+  properties: {
+    opportunityId: str(),
+    title: str(),
+    kind: str(),
+    severity: str(),
+    scope: str(),
+    topicCategory: str(),
+    status: str(),
+    evidenceRefs: str(),
+    estimatedAffectedPopulation: int(),
+    generatedAt: ts(),
     createdAt: ts(),
-    updatedAt: ts(),
+    executionEnabled: bool(),
+    complianceFrameworks: str(),
+    requiresOwner: bool(),
+  },
+});
+
+export const objArbitrageSignal = defineObject({
+  apiName: "ArbitrageSignal",
+  displayName: "Arbitrage Signal",
+  pluralDisplayName: "Arbitrage Signals",
+  description: "A proposal derived from fresh comparable observations. Paper PnL is an estimation, not investment advice, and no guaranteed yield. Phase A permits publication and estimation only; execution is always none.",
+  primaryKeyPropertyApiName: "signalId",
+  titlePropertyApiName: "signalId",
+  properties: {
+    signalId: str(),
+    opportunityId: str(),
+    venuePair: str(),
+    asset: str(),
+    spreadBps: dbl(),
+    durationSeconds: int(),
+    paperPnl: dbl(),
+    paperPnlLabel: str(),
+    feeAssumptionBps: dbl(),
+    slippageAssumptionBps: dbl(),
+    execution: str(),
+    status: str(),
+    publishedAt: ts(),
+    evidenceRefs: str(),
+    executionEnabled: bool(),
+    complianceFrameworks: str(),
+  },
+});
+
+export const objTradeDesign = defineObject({
+  apiName: "TradeDesign",
+  displayName: "Trade Design",
+  pluralDisplayName: "Trade Designs",
+  description: "Design-only draft linked to a signal and Torihiki market reference. It records limits, fee assumptions and review state, with no submit or execution path. Live activation requiresOwner and remains disabled.",
+  primaryKeyPropertyApiName: "tradeDesignId",
+  titlePropertyApiName: "tradeDesignId",
+  properties: {
+    tradeDesignId: str(),
+    signalId: str(),
+    marketId: str(),
+    venue: str(),
+    venueId: str(),
+    asset: str(),
+    side: str(),
+    quantity: dbl(),
+    limitPrice: dbl(),
+    maxNotional: dbl(),
+    feeAssumptionBps: dbl(),
+    slippageAssumptionBps: dbl(),
+    killSwitch: bool(),
+    requiresOwner: bool(),
+    execution: str(),
+    state: str(),
+    reviewNote: str(),
+    reviewedAt: ts(),
+    createdAt: ts(),
+    executionEnabled: bool(),
+    complianceFrameworks: str(),
+  },
+});
+
+export const objDonationIntake = defineObject({
+  apiName: "DonationIntake",
+  displayName: "Donation Intake",
+  pluralDisplayName: "Donation Intakes",
+  description: "ADR 0033 donation receipt reference. It records an intake and public receipt CID; it does not bind a wallet, sign, or move money.",
+  primaryKeyPropertyApiName: "intakeId",
+  titlePropertyApiName: "intakeId",
+  properties: {
+    intakeId: str(),
+    amount: dbl(),
+    asset: str(),
+    receiptCid: str(),
+    receivedAt: ts(),
+    payerRef: str(),
+    status: str(),
+    liveRail: bool(),
+    requiresOwner: bool(),
+    executionEnabled: bool(),
+  },
+});
+
+export const objRevenueAllocation = defineObject({
+  apiName: "RevenueAllocation",
+  displayName: "Revenue Allocation",
+  pluralDisplayName: "Revenue Allocations",
+  description: "ADR 0033 allocation of a donation receipt to running cost or relief pool. Intake total must equal allocation total for a net-zero check.",
+  primaryKeyPropertyApiName: "allocationId",
+  titlePropertyApiName: "allocationId",
+  properties: {
+    allocationId: str(),
+    intakeId: str(),
+    purpose: str(),
+    amount: dbl(),
+    asset: str(),
+    receiptCid: str(),
+    allocatedAt: ts(),
+    status: str(),
+    liveRail: bool(),
+    requiresOwner: bool(),
+    executionEnabled: bool(),
   },
 });
 
@@ -326,27 +514,62 @@ export const linkCronJobTriggersMeasurement = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMeasurementRunProducesObservation = defineLink({
-  apiName: "measurementRunProducesObservation",
-  one: {
-    object: objMeasurementRun,
-    metadata: {
-      apiName: "observations",
-      displayName: "observations",
-      pluralDisplayName: "observations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPriceObservation,
-    metadata: {
-      apiName: "producingRun",
-      displayName: "producingRun",
-      pluralDisplayName: "producingRun",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
+// Yataverse PR #456 link declarations. The eight source-side links expose
+// their 16 directional sides in the compiled ontology.
+export const linkOpportunityObservations = defineLink({
+  apiName: "opportunity-observations",
+  one: { object: objArbitrageOpportunity, metadata: { apiName: "observations" } },
+  toMany: { object: objPriceObservation, metadata: { apiName: "opportunity" } },
+  manyForeignKeyProperty: "opportunityId",
+});
+
+export const linkSignalOpportunity = defineLink({
+  apiName: "signal-opportunity",
+  one: { object: objArbitrageOpportunity, metadata: { apiName: "signals" } },
+  toMany: { object: objArbitrageSignal, metadata: { apiName: "opportunity" } },
+  manyForeignKeyProperty: "opportunityId",
+});
+
+export const linkSignalObservations = defineLink({
+  apiName: "signal-observations",
+  one: { object: objArbitrageSignal, metadata: { apiName: "observations" } },
+  toMany: { object: objPriceObservation, metadata: { apiName: "signal" } },
+  manyForeignKeyProperty: "signalId",
+});
+
+export const linkObservationVenue = defineLink({
+  apiName: "observation-venue",
+  one: { object: extVenueStatus as unknown as ObjectType, metadata: { apiName: "observations" } },
+  toMany: { object: objPriceObservation, metadata: { apiName: "venue" } },
+  manyForeignKeyProperty: "venueId",
+});
+
+export const linkTradeDesignSignal = defineLink({
+  apiName: "trade-design-signal",
+  one: { object: objArbitrageSignal, metadata: { apiName: "tradeDesigns" } },
+  toMany: { object: objTradeDesign, metadata: { apiName: "signal" } },
+  manyForeignKeyProperty: "signalId",
+});
+
+export const linkTradeDesignMarket = defineLink({
+  apiName: "trade-design-market",
+  one: { object: extMarket as unknown as ObjectType, metadata: { apiName: "tradeDesigns" } },
+  toMany: { object: objTradeDesign, metadata: { apiName: "market" } },
+  manyForeignKeyProperty: "marketId",
+});
+
+export const linkTradeDesignVenue = defineLink({
+  apiName: "trade-design-venue",
+  one: { object: extVenueStatus as unknown as ObjectType, metadata: { apiName: "tradeDesigns" } },
+  toMany: { object: objTradeDesign, metadata: { apiName: "venue" } },
+  manyForeignKeyProperty: "venueId",
+});
+
+export const linkAllocationIntake = defineLink({
+  apiName: "allocation-intake",
+  one: { object: objDonationIntake, metadata: { apiName: "allocations" } },
+  toMany: { object: objRevenueAllocation, metadata: { apiName: "intake" } },
+  manyForeignKeyProperty: "intakeId",
 });
 
 export const linkMeasurementRunGeneratesEvidence = defineLink({
@@ -460,22 +683,129 @@ export const actionInitiateMeasurementRun = defineCreateObjectAction({
   },
 });
 
+// Yataverse PR #456 action definitions. Guard fields are non-parameters and
+// carry static values, so callers cannot override execution, owner, or rail
+// gates. Every action is design/observation-only and validates without
+// executing a trade.
+export const actionRegisterArbitrageOpportunity = defineCreateObjectAction({
+  objectType: objArbitrageOpportunity,
+  apiName: "register-arbitrage-opportunity",
+  displayName: "Register Arbitrage Opportunity",
+  description: "Design-layer VALIDATE_ONLY record of an observed or proposed opportunity. No trade execution is authorized.",
+  primaryKeyOption: "userInput",
+  nonParameterMappings: {
+    executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+    requiresOwner: { type: "staticValue", staticValue: { type: "boolean", boolean: true } },
+    complianceFrameworks: { type: "staticValue", staticValue: { type: "string", string: "NoExecution,EducationalOnly" } },
+  },
+  parameterConfiguration: {
+    kind: { required: true, allowedValues: oneOf("information", "goods", "procedural", "social") },
+    severity: { required: true, allowedValues: oneOf("low", "mid", "high", "critical") },
+    status: { required: true, allowedValues: oneOf("observed", "proposed") },
+  },
+});
+
 export const actionRecordPriceObservation = defineCreateObjectAction({
   objectType: objPriceObservation,
   apiName: "record-price-observation",
   displayName: "Record Price Observation",
-  description: "Appends a new price observation to the current active measurement run with asset, exchange, and price data.",
-  status: "active",
+  description: "Design-layer VALIDATE_ONLY record of a price observation. Missing values stay null; unknown is never zero-filled.",
+  primaryKeyOption: "userInput",
+  nonParameterMappings: {
+    schemaVersion: { type: "staticValue", staticValue: { type: "string", string: "awai-arb.price-observation.v1" } },
+  },
   parameterConfiguration: {
-    entityId: reqStr(),
-    assetSymbol: reqStr(),
-    exchangeName: reqStr(),
-    observedPrice: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+    fresh: { required: true },
+    comparable: { required: true },
+  },
+});
+
+export const actionPublishArbitrageSignal = defineCreateObjectAction({
+  objectType: objArbitrageSignal,
+  apiName: "publish-arbitrage-signal",
+  displayName: "Publish Arbitrage Signal",
+  description: "Proposal-only signal publication. The action fixes execution to none and keeps executionEnabled false.",
+  primaryKeyOption: "userInput",
+  nonParameterMappings: {
+    execution: { type: "staticValue", staticValue: { type: "string", string: "none" } },
+    paperPnlLabel: { type: "staticValue", staticValue: { type: "string", string: "estimation" } },
+    executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+    complianceFrameworks: { type: "staticValue", staticValue: { type: "string", string: "NoExecution,EducationalOnly" } },
+  },
+  parameterConfiguration: {
+    status: { required: true, allowedValues: oneOf("proposed", "published") },
+  },
+});
+
+export const actionCreateTradeDesignDraft = defineCreateObjectAction({
+  objectType: objTradeDesign,
+  apiName: "create-trade-design-draft",
+  displayName: "Create Trade Design Draft",
+  description: "Create a design-only draft for review. Live activation requires owner approval; execution is none.",
+  primaryKeyOption: "userInput",
+  excludedProperties: ["reviewNote", "reviewedAt"],
+  nonParameterMappings: {
+    killSwitch: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+    requiresOwner: { type: "staticValue", staticValue: { type: "boolean", boolean: true } },
+    execution: { type: "staticValue", staticValue: { type: "string", string: "none" } },
+    state: { type: "staticValue", staticValue: { type: "string", string: "draft" } },
+    executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+    complianceFrameworks: { type: "staticValue", staticValue: { type: "string", string: "NoExecution,EducationalOnly" } },
+    createdAt: { type: "currentTime" },
+  },
+  parameterConfiguration: {
+    side: { required: true, allowedValues: oneOf("buy", "sell", "research", "unspecified") },
+  },
+});
+
+export const actionReviewTradeDesignDraft = defineModifyObjectAction({
+  objectType: objTradeDesign,
+  apiName: "review-trade-design-draft",
+  displayName: "Review Trade Design Draft",
+  description: "Record review of a design-only draft. Review never activates execution and never clears the owner gate.",
+  excludedProperties: ["tradeDesignId", "signalId", "marketId", "venue", "venueId", "asset", "side", "quantity", "limitPrice", "maxNotional", "feeAssumptionBps", "slippageAssumptionBps", "killSwitch", "execution", "createdAt", "executionEnabled", "complianceFrameworks"],
+  nonParameterMappings: {
+    requiresOwner: { type: "staticValue", staticValue: { type: "boolean", boolean: true } },
+    executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+  },
+  parameterConfiguration: {
+    state: { required: true, allowedValues: oneOf("reviewed", "rejected") },
+  },
+  parameterOrdering: ["objectToModifyParameter", "state", "reviewNote", "reviewedAt"],
+});
+
+export const actionRecordDonationIntake = defineCreateObjectAction({
+  objectType: objDonationIntake,
+  apiName: "record-donation-intake",
+  displayName: "Record Donation Intake",
+  description: "ADR 0033 design-layer record of a donation receipt. No wallet, signing key, or live rail is bound.",
+  primaryKeyOption: "userInput",
+  excludedProperties: ["liveRail", "requiresOwner", "executionEnabled"],
+  nonParameterMappings: {
+    liveRail: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+    requiresOwner: { type: "staticValue", staticValue: { type: "boolean", boolean: true } },
+    executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+  },
+  parameterConfiguration: {
+    status: { required: true, allowedValues: oneOf("recorded", "unknown") },
+  },
+});
+
+export const actionAllocateRevenue = defineCreateObjectAction({
+  objectType: objRevenueAllocation,
+  apiName: "allocate-revenue",
+  displayName: "Allocate Revenue",
+  description: "ADR 0033 design-layer allocation of a donation receipt to running cost or relief pool. No live money movement.",
+  primaryKeyOption: "userInput",
+  excludedProperties: ["liveRail", "requiresOwner", "executionEnabled"],
+  nonParameterMappings: {
+    liveRail: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+    requiresOwner: { type: "staticValue", staticValue: { type: "boolean", boolean: true } },
+    executionEnabled: { type: "staticValue", staticValue: { type: "boolean", boolean: false } },
+  },
+  parameterConfiguration: {
+    purpose: { required: true, allowedValues: oneOf("runningCost", "reliefPool") },
+    status: { required: true, allowedValues: oneOf("recorded", "unknown") },
   },
 });
 

@@ -1,7 +1,13 @@
 export {
+  allocateRevenue,
   archiveEvidenceArtifact,
+  createTradeDesignDraft,
   initiateMeasurementRun,
+  publishArbitrageSignal,
+  recordDonationIntake,
   recordPriceObservation,
+  registerArbitrageOpportunity,
+  reviewTradeDesignDraft,
   toggleCronJob,
   validateWorkerInvariants,
 } from './ontology/actions.js';
@@ -11,13 +17,20 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
+  ArbitrageOpportunity,
+  ArbitrageSignal,
   BotProfile,
   CronJob,
+  DonationIntake,
   EvidenceArtifact,
   RepositoryAnchor,
+  Market,
   MeasurementRun,
   SekaiShushuDomain,
   PriceObservation,
+  RevenueAllocation,
+  TradeDesign,
+  VenueStatus,
   WorkerFacade,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
