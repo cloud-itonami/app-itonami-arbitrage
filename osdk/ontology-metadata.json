@@ -457,6 +457,128 @@
       "rid": "ri.action.create-trade-design-draft",
       "status": "ACTIVE"
     },
+    "define-cap-policy": {
+      "apiName": "define-cap-policy",
+      "description": "Record a Phase B cap policy draft with per-trade, daily and total exposure limits. Limits are governed values; agents cannot change them and execution stays disabled.",
+      "displayName": "Define Cap Policy",
+      "operations": [
+        {
+          "objectTypeApiName": "CapPolicy",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "capPolicyId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CapPolicyId",
+          "required": false,
+          "typeClasses": []
+        },
+        "currency": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Currency",
+          "required": false,
+          "typeClasses": []
+        },
+        "dailyLimit": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DailyLimit",
+          "required": false,
+          "typeClasses": []
+        },
+        "effectiveFrom": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EffectiveFrom",
+          "required": false,
+          "typeClasses": []
+        },
+        "evidenceRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EvidenceRef",
+          "required": false,
+          "typeClasses": []
+        },
+        "perTradeLimit": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "PerTradeLimit",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ReviewedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "draft",
+                    "value": "draft"
+                  },
+                  {
+                    "displayName": "active",
+                    "value": "active"
+                  },
+                  {
+                    "displayName": "revoked",
+                    "value": "revoked"
+                  },
+                  {
+                    "displayName": "unknown",
+                    "value": "unknown"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "totalExposureLimit": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TotalExposureLimit",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.define-cap-policy",
+      "status": "ACTIVE"
+    },
     "initiate-measurement-run": {
       "apiName": "initiate-measurement-run",
       "description": "Creates a new measurement run record and begins capturing price observations across configured exchanges.",
@@ -879,6 +1001,253 @@
       "rid": "ri.action.record-donation-intake",
       "status": "ACTIVE"
     },
+    "record-gate-evaluation": {
+      "apiName": "record-gate-evaluation",
+      "description": "Record one Phase B gate evaluation. Missing or unknown evidence stays not-ready; a ready result never grants execution.",
+      "displayName": "Record Gate Evaluation",
+      "operations": [
+        {
+          "objectTypeApiName": "GateEvaluation",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "activationRequestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActivationRequestId",
+          "required": false,
+          "typeClasses": []
+        },
+        "evidenceDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EvidenceDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "evidenceRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EvidenceRef",
+          "required": false,
+          "typeClasses": []
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "gate": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Gate",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "G0",
+                    "value": "G0"
+                  },
+                  {
+                    "displayName": "G1",
+                    "value": "G1"
+                  },
+                  {
+                    "displayName": "G2",
+                    "value": "G2"
+                  },
+                  {
+                    "displayName": "G3",
+                    "value": "G3"
+                  },
+                  {
+                    "displayName": "G4",
+                    "value": "G4"
+                  },
+                  {
+                    "displayName": "G5",
+                    "value": "G5"
+                  },
+                  {
+                    "displayName": "S3",
+                    "value": "S3"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "gateEvaluationId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GateEvaluationId",
+          "required": false,
+          "typeClasses": []
+        },
+        "note": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Note",
+          "required": false,
+          "typeClasses": []
+        },
+        "observedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ObservedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "satisfied",
+                    "value": "satisfied"
+                  },
+                  {
+                    "displayName": "missing",
+                    "value": "missing"
+                  },
+                  {
+                    "displayName": "unknown",
+                    "value": "unknown"
+                  },
+                  {
+                    "displayName": "failed",
+                    "value": "failed"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.record-gate-evaluation",
+      "status": "ACTIVE"
+    },
+    "record-kill-switch": {
+      "apiName": "record-kill-switch",
+      "description": "Record a Phase B kill switch state. Engaged (off) is the default. Releasing it requires an owner decision and remains outside agent automation.",
+      "displayName": "Record Kill Switch",
+      "operations": [
+        {
+          "objectTypeApiName": "KillSwitch",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "changedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ChangedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "changedBy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChangedBy",
+          "required": false,
+          "typeClasses": []
+        },
+        "killSwitchId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KillSwitchId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reason": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Reason",
+          "required": false,
+          "typeClasses": []
+        },
+        "scope": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Scope",
+          "required": false,
+          "typeClasses": []
+        },
+        "state": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "State",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "engaged",
+                    "value": "engaged"
+                  },
+                  {
+                    "displayName": "released",
+                    "value": "released"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        }
+      },
+      "rid": "ri.action.record-kill-switch",
+      "status": "ACTIVE"
+    },
     "record-price-observation": {
       "apiName": "record-price-observation",
       "description": "Design-layer VALIDATE_ONLY record of a price observation. Missing values stay null; unknown is never zero-filled.",
@@ -1065,6 +1434,128 @@
       "rid": "ri.action.record-price-observation",
       "status": "ACTIVE"
     },
+    "register-allowlist-entry": {
+      "apiName": "register-allowlist-entry",
+      "description": "Record a Phase B venue or asset allowlist entry. Only active entries are usable; adding or removing entries stays with the owner and execution stays disabled.",
+      "displayName": "Register Allowlist Entry",
+      "operations": [
+        {
+          "objectTypeApiName": "AllowlistEntry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "addedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AddedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "allowlistEntryId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AllowlistEntryId",
+          "required": false,
+          "typeClasses": []
+        },
+        "asset": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Asset",
+          "required": false,
+          "typeClasses": []
+        },
+        "evidenceRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EvidenceRef",
+          "required": false,
+          "typeClasses": []
+        },
+        "kind": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Kind",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "venue",
+                    "value": "venue"
+                  },
+                  {
+                    "displayName": "asset",
+                    "value": "asset"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "active",
+                    "value": "active"
+                  },
+                  {
+                    "displayName": "inactive",
+                    "value": "inactive"
+                  },
+                  {
+                    "displayName": "revoked",
+                    "value": "revoked"
+                  },
+                  {
+                    "displayName": "unknown",
+                    "value": "unknown"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "venueId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VenueId",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-allowlist-entry",
+      "status": "ACTIVE"
+    },
     "register-arbitrage-opportunity": {
       "apiName": "register-arbitrage-opportunity",
       "description": "Design-layer VALIDATE_ONLY record of an observed or proposed opportunity. No trade execution is authorized.",
@@ -1247,6 +1738,169 @@
         }
       },
       "rid": "ri.action.register-arbitrage-opportunity",
+      "status": "ACTIVE"
+    },
+    "request-activation": {
+      "apiName": "request-activation",
+      "description": "Record an owner-gated Phase B activation request with ADR approval, S3 gate receipt and legal review references. The action never enables execution; execution stays none and executionEnabled stays false.",
+      "displayName": "Request Activation",
+      "operations": [
+        {
+          "objectTypeApiName": "ActivationRequest",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "activationRequestId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActivationRequestId",
+          "required": false,
+          "typeClasses": []
+        },
+        "adrApprovalDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AdrApprovalDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "adrApprovalRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AdrApprovalRef",
+          "required": false,
+          "typeClasses": []
+        },
+        "asset": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Asset",
+          "required": false,
+          "typeClasses": []
+        },
+        "capPolicyId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CapPolicyId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "killSwitchId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KillSwitchId",
+          "required": false,
+          "typeClasses": []
+        },
+        "legalReviewDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "LegalReviewDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "legalReviewRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "LegalReviewRef",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestedBy": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestedBy",
+          "required": false,
+          "typeClasses": []
+        },
+        "s3GateReceiptDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "S3GateReceiptDigest",
+          "required": false,
+          "typeClasses": []
+        },
+        "s3GateReceiptRef": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "S3GateReceiptRef",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "requested",
+                    "value": "requested"
+                  },
+                  {
+                    "displayName": "evaluated",
+                    "value": "evaluated"
+                  },
+                  {
+                    "displayName": "rejected",
+                    "value": "rejected"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "venueId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VenueId",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.request-activation",
       "status": "ACTIVE"
     },
     "review-trade-design-draft": {
@@ -1792,6 +2446,395 @@
     }
   },
   "objectTypes": {
+    "ActivationRequest": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "gateEvaluations",
+          "cardinality": "MANY",
+          "displayName": "GateEvaluations",
+          "linkTypeRid": "ri.ActivationRequest.activation-gate-evaluations.GateEvaluation",
+          "objectTypeApiName": "GateEvaluation",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "capPolicy",
+          "cardinality": "ONE",
+          "displayName": "CapPolicy",
+          "foreignKeyPropertyApiName": "capPolicyId",
+          "linkTypeRid": "ri.CapPolicy.activation-cap-policy.ActivationRequest",
+          "objectTypeApiName": "CapPolicy",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "killSwitch",
+          "cardinality": "ONE",
+          "displayName": "KillSwitch",
+          "foreignKeyPropertyApiName": "killSwitchId",
+          "linkTypeRid": "ri.KillSwitch.activation-kill-switch.ActivationRequest",
+          "objectTypeApiName": "KillSwitch",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ActivationRequest",
+        "datasources": [],
+        "description": "Request to evaluate Phase B activation. It records evidence references only. requiresOwner is always true and executionEnabled is always false; a request never activates execution.",
+        "displayName": "Activation Request",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "activationRequestId",
+        "properties": {
+          "activationRequestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ActivationRequestId",
+            "rid": "ri.ActivationRequest.activationRequestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "adrApprovalDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AdrApprovalDigest",
+            "rid": "ri.ActivationRequest.adrApprovalDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "adrApprovalRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AdrApprovalRef",
+            "rid": "ri.ActivationRequest.adrApprovalRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "asset": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Asset",
+            "rid": "ri.ActivationRequest.asset",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capPolicyId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CapPolicyId",
+            "rid": "ri.ActivationRequest.capPolicyId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ActivationRequest.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "execution": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Execution",
+            "rid": "ri.ActivationRequest.execution",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ExecutionEnabled",
+            "rid": "ri.ActivationRequest.executionEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "killSwitchId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KillSwitchId",
+            "rid": "ri.ActivationRequest.killSwitchId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "legalReviewDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "LegalReviewDigest",
+            "rid": "ri.ActivationRequest.legalReviewDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "legalReviewRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "LegalReviewRef",
+            "rid": "ri.ActivationRequest.legalReviewRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requestedBy": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RequestedBy",
+            "rid": "ri.ActivationRequest.requestedBy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresOwner": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RequiresOwner",
+            "rid": "ri.ActivationRequest.requiresOwner",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "s3GateReceiptDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "S3GateReceiptDigest",
+            "rid": "ri.ActivationRequest.s3GateReceiptDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "s3GateReceiptRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "S3GateReceiptRef",
+            "rid": "ri.ActivationRequest.s3GateReceiptRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.ActivationRequest.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "venueId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VenueId",
+            "rid": "ri.ActivationRequest.venueId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ActivationRequest",
+        "status": "ACTIVE",
+        "titleProperty": "activationRequestId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "AllowlistEntry": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [],
+      "objectType": {
+        "aliases": [],
+        "apiName": "AllowlistEntry",
+        "datasources": [],
+        "description": "Phase B venue or asset allowlist entry. Only entries with kind venue or asset and status active are usable; unknown venues or assets are denied.",
+        "displayName": "Allowlist Entry",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "allowlistEntryId",
+        "properties": {
+          "addedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AddedAt",
+            "rid": "ri.AllowlistEntry.addedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "allowlistEntryId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AllowlistEntryId",
+            "rid": "ri.AllowlistEntry.allowlistEntryId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "asset": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Asset",
+            "rid": "ri.AllowlistEntry.asset",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evidenceRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EvidenceRef",
+            "rid": "ri.AllowlistEntry.evidenceRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ExecutionEnabled",
+            "rid": "ri.AllowlistEntry.executionEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kind": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Kind",
+            "rid": "ri.AllowlistEntry.kind",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresOwner": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RequiresOwner",
+            "rid": "ri.AllowlistEntry.requiresOwner",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.AllowlistEntry.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "venueId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VenueId",
+            "rid": "ri.AllowlistEntry.venueId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.AllowlistEntry",
+        "status": "ACTIVE",
+        "titleProperty": "allowlistEntryId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
     "ArbitrageOpportunity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {},
@@ -2460,6 +3503,172 @@
       },
       "sharedPropertyTypeMapping": {}
     },
+    "CapPolicy": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "activationRequests",
+          "cardinality": "MANY",
+          "displayName": "ActivationRequests",
+          "linkTypeRid": "ri.CapPolicy.activation-cap-policy.ActivationRequest",
+          "objectTypeApiName": "ActivationRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "CapPolicy",
+        "datasources": [],
+        "description": "Phase B exposure limits. perTrade, daily and total exposure limits are governed values; null or non-positive limits stay unknown and never permit execution.",
+        "displayName": "Cap Policy",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "capPolicyId",
+        "properties": {
+          "capPolicyId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CapPolicyId",
+            "rid": "ri.CapPolicy.capPolicyId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currency": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Currency",
+            "rid": "ri.CapPolicy.currency",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dailyLimit": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DailyLimit",
+            "rid": "ri.CapPolicy.dailyLimit",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "effectiveFrom": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EffectiveFrom",
+            "rid": "ri.CapPolicy.effectiveFrom",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evidenceRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EvidenceRef",
+            "rid": "ri.CapPolicy.evidenceRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ExecutionEnabled",
+            "rid": "ri.CapPolicy.executionEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "perTradeLimit": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "PerTradeLimit",
+            "rid": "ri.CapPolicy.perTradeLimit",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresOwner": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RequiresOwner",
+            "rid": "ri.CapPolicy.requiresOwner",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ReviewedAt",
+            "rid": "ri.CapPolicy.reviewedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.CapPolicy.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalExposureLimit": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalExposureLimit",
+            "rid": "ri.CapPolicy.totalExposureLimit",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.CapPolicy",
+        "status": "ACTIVE",
+        "titleProperty": "capPolicyId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
     "CronJob": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
@@ -3039,6 +4248,315 @@
         "rid": "ri.EvidenceArtifact",
         "status": "ACTIVE",
         "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "GateEvaluation": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "activationRequest",
+          "cardinality": "ONE",
+          "displayName": "ActivationRequest",
+          "foreignKeyPropertyApiName": "activationRequestId",
+          "linkTypeRid": "ri.ActivationRequest.activation-gate-evaluations.GateEvaluation",
+          "objectTypeApiName": "ActivationRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "GateEvaluation",
+        "datasources": [],
+        "description": "Read-only evaluation result of one ADR 0033 / ADR 0057 gate. Missing or unknown evidence is not-ready, never ready. A ready result is an input for an owner decision, not execution permission.",
+        "displayName": "Gate Evaluation",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "gateEvaluationId",
+        "properties": {
+          "activationRequestId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ActivationRequestId",
+            "rid": "ri.GateEvaluation.activationRequestId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evidenceDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EvidenceDigest",
+            "rid": "ri.GateEvaluation.evidenceDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "evidenceRef": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EvidenceRef",
+            "rid": "ri.GateEvaluation.evidenceRef",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ExecutionEnabled",
+            "rid": "ri.GateEvaluation.executionEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.GateEvaluation.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "gate": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Gate",
+            "rid": "ri.GateEvaluation.gate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "gateEvaluationId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GateEvaluationId",
+            "rid": "ri.GateEvaluation.gateEvaluationId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "note": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Note",
+            "rid": "ri.GateEvaluation.note",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "observedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ObservedAt",
+            "rid": "ri.GateEvaluation.observedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresOwner": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RequiresOwner",
+            "rid": "ri.GateEvaluation.requiresOwner",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "schemaVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SchemaVersion",
+            "rid": "ri.GateEvaluation.schemaVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.GateEvaluation.status",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.GateEvaluation",
+        "status": "ACTIVE",
+        "titleProperty": "gateEvaluationId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "KillSwitch": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "activationRequests",
+          "cardinality": "MANY",
+          "displayName": "ActivationRequests",
+          "linkTypeRid": "ri.KillSwitch.activation-kill-switch.ActivationRequest",
+          "objectTypeApiName": "ActivationRequest",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "KillSwitch",
+        "datasources": [],
+        "description": "Phase B kill switch state. Default is engaged (execution off). Only the owner can release it; engagement halts new orders.",
+        "displayName": "Kill Switch",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "killSwitchId",
+        "properties": {
+          "changedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ChangedAt",
+            "rid": "ri.KillSwitch.changedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "changedBy": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChangedBy",
+            "rid": "ri.KillSwitch.changedBy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ExecutionEnabled",
+            "rid": "ri.KillSwitch.executionEnabled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "killSwitchId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KillSwitchId",
+            "rid": "ri.KillSwitch.killSwitchId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reason": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Reason",
+            "rid": "ri.KillSwitch.reason",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresOwner": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RequiresOwner",
+            "rid": "ri.KillSwitch.requiresOwner",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scope": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Scope",
+            "rid": "ri.KillSwitch.scope",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "state": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "State",
+            "rid": "ri.KillSwitch.state",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.KillSwitch",
+        "status": "ACTIVE",
+        "titleProperty": "killSwitchId"
       },
       "sharedPropertyTypeMapping": {}
     },

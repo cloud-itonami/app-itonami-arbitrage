@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-arbitrage-v1",
   "ontologyApiName": "cloudItonamiAppItonamiArbitrage",
-  "ontologySha256": "29fef2e6604feaf23a88a6a9619af511254d050690e4e35da14801dd50ea323c",
-  "ontologyMetadataSha256": "65fafec2e370c0fd66a7c60948de9d4ff01531be15f13b57fc9218f868b29b5e",
-  "sdkTreeSha256": "2fb5e2853928f393e65499655e1a4609aff74f5a1a191bf0d780a04c3ddaa9be",
-  "fileCount": 34,
+  "ontologySha256": "0a3cc85a08a1f82ebcd8e892d6c1c72ba4a5e69e6ee5148391d101be045011b5",
+  "ontologyMetadataSha256": "1720f7026f5a80a980a261c8446739ba50f0dc95804fb04cc261caab069553aa",
+  "sdkTreeSha256": "d065f9d49ce58038de2bddd6849d68c5481b764cfe5741b95b48e43376d7d6da",
+  "fileCount": 44,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,11 +12,11 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "1a171edb569f43dc4d4ce0ebfdd33e603d2a666bfde3db965e266a28e4e247bb"
+      "sha256": "faa04bbbf1cce7e03b3aeb9b994220722c4c54ed0e4d431c80801bdc6ebab031"
     },
     {
       "path": "sdk/ontology/actions.ts",
-      "sha256": "edfb2614064a868835ebc0513b0c11d3974af033ac26a33f22b3c620ca481ee2"
+      "sha256": "7d3deaaf37483e0c7d34e9a99d909f044a138ba75eb3b513d3dd570901d02d2b"
     },
     {
       "path": "sdk/ontology/actions/allocateRevenue.ts",
@@ -31,6 +31,10 @@
       "sha256": "81280080c516e2e1935339c3c5d59f39ee1039c665cc24a78fbb47d85fe239fd"
     },
     {
+      "path": "sdk/ontology/actions/defineCapPolicy.ts",
+      "sha256": "07f7c2e8e5146d26c84917b0b87755c523f135df7563c27909b986e6589e7d8d"
+    },
+    {
       "path": "sdk/ontology/actions/initiateMeasurementRun.ts",
       "sha256": "cca4e28a34dd0bf9e50dcc132b1e305b865a05639dae8b03f5f40cd89b189ffa"
     },
@@ -43,12 +47,28 @@
       "sha256": "a6ce3b3e946cdd5af72ed1b05e5102f0ef783060d027ebdc15c6d9dc8399e6f6"
     },
     {
+      "path": "sdk/ontology/actions/recordGateEvaluation.ts",
+      "sha256": "06df236d51e4dff1f7201ed4187f7f3c6117eb4067dd01316ea465fa304e9d23"
+    },
+    {
+      "path": "sdk/ontology/actions/recordKillSwitch.ts",
+      "sha256": "8488cf0aba88ef6d561acd61f63b7c66e490591840291a91d1a10d1f50ed056d"
+    },
+    {
       "path": "sdk/ontology/actions/recordPriceObservation.ts",
       "sha256": "45fa9c0c536d09266ef7dd0eb02e1cfcc922acd44ce23949f2f82ef0cefd1a6f"
     },
     {
+      "path": "sdk/ontology/actions/registerAllowlistEntry.ts",
+      "sha256": "6a6368a436465af24bc8b6318eae631d50eb2b74dbbed9c83b1013453dba31fd"
+    },
+    {
       "path": "sdk/ontology/actions/registerArbitrageOpportunity.ts",
       "sha256": "fdce4f1fa291987c460f35e819a100c11c8c9b91f774b03813560892b0450171"
+    },
+    {
+      "path": "sdk/ontology/actions/requestActivation.ts",
+      "sha256": "7577d54b3a5a1acf5aae28f53c298471ce20f8f09a641ced855fe98ac42244c2"
     },
     {
       "path": "sdk/ontology/actions/reviewTradeDesignDraft.ts",
@@ -76,7 +96,15 @@
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "ed3c741260b2f5ef04c5639074aed17371f632575d539e89de63bdb74d257f36"
+      "sha256": "daa17ccf3f50f756c0f8823db949e6929f4dfa4f2fc7cd00f3ecae64def4512a"
+    },
+    {
+      "path": "sdk/ontology/objects/ActivationRequest.ts",
+      "sha256": "6978ef1c9fb2eb57c2a8101fa029e9bc7d8a52bcf406fb2cd90539e637d844b4"
+    },
+    {
+      "path": "sdk/ontology/objects/AllowlistEntry.ts",
+      "sha256": "409f47f673b4626bc4ef00517d1b596d60d40e7b89c15e06198b28203ed786b8"
     },
     {
       "path": "sdk/ontology/objects/ArbitrageOpportunity.ts",
@@ -91,6 +119,10 @@
       "sha256": "b6eaff674ffb21d35a8a06025e10337036be0424a5f77028fa1042b17f83aa70"
     },
     {
+      "path": "sdk/ontology/objects/CapPolicy.ts",
+      "sha256": "65352de285abb000090cf94ccf3e08e63bcbcd5fd8a419771cfaf80f83d46e8c"
+    },
+    {
       "path": "sdk/ontology/objects/CronJob.ts",
       "sha256": "f4d7a713477324f073ae9f95d5792558bf1ce8696b9a43b12331d2323ad85b64"
     },
@@ -101,6 +133,14 @@
     {
       "path": "sdk/ontology/objects/EvidenceArtifact.ts",
       "sha256": "5bb2e739f170c4ff06f13f69385b2c7264d8dc5f8e9d550f3fea0eb6629ff68f"
+    },
+    {
+      "path": "sdk/ontology/objects/GateEvaluation.ts",
+      "sha256": "3d7c21925bab1741a7c34930bc3ddad2f0995d8d4ccb3709925b1bf84767c8b0"
+    },
+    {
+      "path": "sdk/ontology/objects/KillSwitch.ts",
+      "sha256": "f775158ebdb5d67b0860ce902c48f7b97054d62f5d38787d5cb85b5e1a4d3c4a"
     },
     {
       "path": "sdk/ontology/objects/Market.ts",

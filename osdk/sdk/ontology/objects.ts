@@ -1,10 +1,15 @@
+export { ActivationRequest } from './objects/ActivationRequest.js';
+export { AllowlistEntry } from './objects/AllowlistEntry.js';
 export { ArbitrageOpportunity } from './objects/ArbitrageOpportunity.js';
 export { ArbitrageSignal } from './objects/ArbitrageSignal.js';
 export { BotProfile } from './objects/BotProfile.js';
+export { CapPolicy } from './objects/CapPolicy.js';
 export { CronJob } from './objects/CronJob.js';
 export { DonationIntake } from './objects/DonationIntake.js';
 export { EvidenceArtifact } from './objects/EvidenceArtifact.js';
+export { GateEvaluation } from './objects/GateEvaluation.js';
 export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { KillSwitch } from './objects/KillSwitch.js';
 export { Market } from './objects/Market.js';
 export { MeasurementRun } from './objects/MeasurementRun.js';
 export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
