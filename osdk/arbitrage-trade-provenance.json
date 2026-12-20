@@ -33,8 +33,17 @@
     "number": "0057",
     "repository": "network-awai/network-awai-apex",
     "path": "docs/adr/0057-donation-arbitrage-phase-b-execution-gates.md",
-    "status": "Proposed",
+    "status": "Accepted",
+    "acceptedOn": "2026-12-20",
     "phase": "B",
-    "note": "Phase B gate definitions only. Activation stays requiresOwner=true and executionEnabled=false."
+    "note": "Owner accepted the gate design on 2026-12-20. Acceptance grants no execution permission; Phase B stays not-ready until ADR 0021 S3 and Q1-Q9 close with evidence. Activation stays requiresOwner=true and executionEnabled=false."
+  },
+  "readiness": {
+    "repository": "network-awai/app-itonami-yataverse",
+    "path": "docs/evidence/20261220-adr0057-phase-b-readiness.json",
+    "schema": "awai.arbitrage.phase-b-readiness.v1",
+    "observedAt": "2026-12-20T00:00:00Z",
+    "productionEvidence": false,
+    "note": "Mirror of the Yataverse readiness record. No ActivationRequest rows; S3 and Q1-Q9 are missing; executionEnabled=false, execution=none, requiresOwner=true, killSwitch=engaged."
   }
 }

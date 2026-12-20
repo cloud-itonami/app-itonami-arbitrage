@@ -4,8 +4,22 @@ This note maps the ADR 0033 gates (G0–G5) and the ADR 0057 Phase B activation
 prerequisites to the mirrored `arbitrage-trade` ontology in
 `cloud-itonami/app-itonami-arbitrage`. Nothing here enables execution:
 `executionEnabled=false`, `execution=none`, `NoExecution`, and `EducationalOnly`
-remain in force, and activation stays `requiresOwner=true`. The ADR 0057 draft
-grants no execution permission.
+remain in force, and activation stays `requiresOwner=true`. Owner accepted the
+ADR 0057 gate design on 2026-12-20. Acceptance grants no execution permission.
+
+## 2026-12-20 readiness readback (AWAI-4565)
+
+The machine-readable record is `docs/evidence/20261220-adr0057-phase-b-readiness.json`,
+mirrored from `network-awai/app-itonami-yataverse` at
+`docs/evidence/20261220-adr0057-phase-b-readiness.json` and referenced by
+`osdk/arbitrage-trade-provenance.json`. The landed mirror has **0
+ActivationRequest rows**: `evaluatePhaseBActivation` has **0 rows (unknown /
+not-ready for execution)** and `listPhaseBGateStatus` has **0 rows**. Gate
+prerequisites are **0 satisfied, 10 missing, 0 unknown, 0 failed**. The
+`ActivationRequest:act-1` fixture with synthetic digests in
+`osdk/arbitrage-trade.test.mts` is test-only and never production evidence.
+No production S3 receipt, cap value, allowlist entry or kill-switch release is
+fabricated.
 
 ## Where the Phase B gate model lives
 
@@ -20,9 +34,10 @@ grants no execution permission.
   `assertPhaseBGuardrails` (identical semantics to Yataverse).
 - `osdk/arbitrage-trade-provenance.json`: points to Yataverse Phase A PR #456 /
   merge `c0fe68341d36c4244d17bfce272945db996dc726`, Phase B mirror PR #20 / merge
-  `30ed359749eb61f99d47a94046972d704473240d`, and the ADR 0057 draft.
+  `30ed359749eb61f99d47a94046972d704473240d`, the ADR 0057 accepted status,
+  and the Yataverse readiness record.
 - `network-awai/network-awai-apex/docs/adr/0057-donation-arbitrage-phase-b-execution-gates.md`:
-  the Proposed ADR draft (not accepted).
+  the ADR accepted by owner on 2026-12-20; acceptance grants no execution permission.
 
 ## Prerequisite checklist (ADR 0033 G0–G5 → ADR 0057)
 
@@ -34,11 +49,11 @@ grants no execution permission.
 | G3 paid signal read without execution | D5 paper vs live separation; D9 static guards | `GateEvaluation` gate `G3`; static `execution=none` and `executionEnabled=false` | open — Q4 legal review before any public step |
 | G4 relief pool allocation (3 purposes only) | D8 negative control | `GateEvaluation` gate `G4`; existing `ARBITRAGE_ALLOCATION_PURPOSES` | open — Q2 allocation ratio, Q3 recipient identification |
 | G5 running cost covered by own funds | D8 negative control | `GateEvaluation` gate `G5` (unknown is not success) | open |
-| ADR 0021 S3 passage (hard prerequisite) | D1, D9 | `ActivationRequest.s3GateReceiptRef/Digest` + `GateEvaluation` gate `S3` with matching digest | open — S3 not passed; JUN-168 items open |
-| Caps (per-trade, daily, total exposure) | D2 | `CapPolicy.perTradeLimit/dailyLimit/totalExposureLimit` (null or non-positive is not-ready) | open — Q7 owner values |
-| Venue/asset allowlist | D3 | `AllowlistEntry` kind `venue` and kind `asset`, status `active` | open — Q6 owner list |
-| Kill switch default engaged | D4 | `KillSwitch.state` must be `released`; default is `engaged` | open — Q8 halt/release operators |
-| Audit, public ledger, rollback | D6, D7 | `GateEvaluation` evidence refs; no rollback execution is in this repo | open — Q9 public scope, Q5 ledger |
+| ADR 0021 S3 passage (hard prerequisite) | D1, D9 | `ActivationRequest.s3GateReceiptRef/Digest` + `GateEvaluation` gate `S3` with matching digest | **missing** — S3 not passed; JUN-168 items open; no production receipt |
+| Caps (per-trade, daily, total exposure) | D2 | `CapPolicy.perTradeLimit/dailyLimit/totalExposureLimit` (null or non-positive is not-ready) | **missing** — Q7 owner values; no production cap policy |
+| Venue/asset allowlist | D3 | `AllowlistEntry` kind `venue` and kind `asset`, status `active` | **missing** — Q6 owner list; no production allowlist entries |
+| Kill switch default engaged | D4 | `KillSwitch.state` must be `released`; default is `engaged` | **missing** — Q8 halt/release operators; kill switch remains engaged |
+| Audit, public ledger, rollback | D6, D7 | `GateEvaluation` evidence refs; no rollback execution is in this repo | **missing** — Q9 public scope, Q5 ledger |
 
 ## Remaining owner decisions
 

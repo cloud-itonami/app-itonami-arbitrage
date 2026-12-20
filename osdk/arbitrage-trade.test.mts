@@ -281,6 +281,31 @@ describe("ADR 0057 Phase B gate mirror (AWAI-4556)", () => {
     assert.ok(!ARBITRAGE_PHASE_B_VERDICTS.includes("ready" as never));
   });
 
+  it("records the landed mirror as having no ActivationRequest and no production evidence", () => {
+    const readiness = JSON.parse(readFileSync(join(osdkDir, "../docs/evidence/20261220-adr0057-phase-b-readiness.json"), "utf8")) as {
+      adr: { status: string; acceptedOn: string; acceptanceGrantsExecutionPermission: boolean };
+      executionEnabled: boolean; execution: string; requiresOwner: boolean; killSwitch: string;
+      evaluation: { activationRequestsObserved: number; productionEvidence: boolean; readyForOwner: boolean; evaluatePhaseBActivation: { rows: unknown[] }; listPhaseBGateStatus: { rows: unknown[] } };
+      prerequisites: Array<{ status: string }>; summary: Record<string, number>;
+    };
+    assert.equal(readiness.adr.status, "Accepted");
+    assert.equal(readiness.adr.acceptedOn, "2026-12-20");
+    assert.equal(readiness.adr.acceptanceGrantsExecutionPermission, false);
+    assert.equal(readiness.executionEnabled, false);
+    assert.equal(readiness.execution, "none");
+    assert.equal(readiness.requiresOwner, true);
+    assert.equal(readiness.killSwitch, "engaged");
+    assert.equal(readiness.evaluation.activationRequestsObserved, 0);
+    assert.deepEqual(readiness.evaluation.evaluatePhaseBActivation.rows, []);
+    assert.deepEqual(readiness.evaluation.listPhaseBGateStatus.rows, []);
+    assert.equal(readiness.evaluation.productionEvidence, false);
+    assert.equal(readiness.evaluation.readyForOwner, false);
+    assert.equal(readiness.prerequisites.length, 10);
+    assert.ok(readiness.prerequisites.every((entry) => entry.status === "missing"));
+    assert.equal(readiness.summary.satisfied, 0);
+    assert.equal(readiness.summary.missing, 10);
+  });
+
   it("fails closed when ADR approval, S3 receipt or legal review is missing, blank or unknown", () => {
     for (const field of ["adrApprovalRef", "adrApprovalDigest", "s3GateReceiptRef", "s3GateReceiptDigest", "legalReviewRef", "legalReviewDigest"] as const) {
       assert.equal(evaluatePhaseBActivation(phaseBInput({ [field]: null })), "not-ready", `${field}=null`);
@@ -337,15 +362,20 @@ describe("ADR 0057 Phase B gate mirror (AWAI-4556)", () => {
   it("keeps static guards unoverridable and records provenance for ADR 0057 and PR #456/#20", () => {
     const provenance = JSON.parse(readFileSync(join(osdkDir, "arbitrage-trade-provenance.json"), "utf8")) as {
       source: { pullRequest: number; mergeCommit: string; sha256: string; phaseBPullRequest: number; phaseBMergeCommit: string };
-      adr: { number: string; path: string; status: string };
+      adr: { number: string; path: string; status: string; acceptedOn: string };
+      readiness: { repository: string; path: string; productionEvidence: boolean };
     };
     assert.equal(provenance.source.pullRequest, 456);
     assert.equal(provenance.source.mergeCommit, "c0fe68341d36c4244d17bfce272945db996dc726");
     assert.equal(provenance.source.phaseBPullRequest, 20);
     assert.equal(provenance.source.phaseBMergeCommit, "30ed359749eb61f99d47a94046972d704473240d");
     assert.equal(provenance.adr.number, "0057");
-    assert.equal(provenance.adr.status, "Proposed");
+    assert.equal(provenance.adr.status, "Accepted");
+    assert.equal(provenance.adr.acceptedOn, "2026-12-20");
     assert.match(provenance.adr.path, /docs\/adr\/0057-donation-arbitrage-phase-b-execution-gates\.md$/);
+    assert.equal(provenance.readiness.repository, "network-awai/app-itonami-yataverse");
+    assert.equal(provenance.readiness.path, "docs/evidence/20261220-adr0057-phase-b-readiness.json");
+    assert.equal(provenance.readiness.productionEvidence, false);
     assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.executionEnabled, false);
     assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.execution, "none");
     assert.equal(ARBITRAGE_PHASE_B_GUARDRAILS.activationRequiresOwner, true);
