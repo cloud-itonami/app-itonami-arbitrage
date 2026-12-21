@@ -97,6 +97,8 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/network.awai.arb-observe
 
 止めても記録は残る。登録自体をやめるときは、bootout のあとで plist を消す（記録の dir は消さない）。
 
+停止と再開の記録（AWAI-4603、2026-12-21）: 最後の自動 tick は 2026-12-05T00:18:55Z（17 行で止まった同日ファイル）で、その直後に label network.awai.arb-observe が disabled になり、live な plist は ~/Library/LaunchAgents/network.awai.arb-observe.plist から無くなった。残っていたのは .retired-JUN-1525 の写しだけで、その変更時刻は最後の tick の直後だった。同じ時期に fleet 全体の LaunchAgents が退役名でまとめられたため、arb 固有の停止決定ではなく sweep の一部と読める。script と data dir は無傷で、2026-12-21 に手動 tick で 6 source すべて ok、spot の 3 組が comparable なことを確認し（murakumo だけ約 10 秒で not fresh）、plist を戻して enable と bootstrap を行った。再開後の tick は 2026-12-21T08:08:42Z と 08:09:53Z に追記され、launchctl print は runs と last exit code 0 を示した。data dir ~/github/workspaces/awai-arb/price-observation の既存記録は append-only のまま保持され、公開 feed、通知、メール、注文の経路は追加していない。
+
 ## 5. 取引所 API の規約：市場データの公開再配布（公開 feed の条件の 1 つ）
 
 2026-11-22 に調べた。規約のページは bot 対策で本文を直接取れなかったので、検索結果に引用された本文と
