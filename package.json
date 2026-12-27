@@ -10,7 +10,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test test/*.test.mjs test/*.test.ts",
+    "test": "npm run build && node --test test/*.test.mjs test/*.test.ts test/*.test.mts",
+    "arb:observe": "node scripts/arb-observe.mts",
     "tauri": "tauri",
     "build:desktop": "npm run build && tauri build --no-bundle",
     "build:android": "npm run build && tauri android build --debug --apk --target aarch64",

@@ -1,0 +1,59 @@
+{
+  "schema": "awai.itonami.schedule-descriptor.v1",
+  "taskRef": "AWAI-4735",
+  "parentRef": "AWAI-4565",
+  "relatedRefs": ["JUN-1525", "AWAI-4571", "AWAI-3207", "ADR-0057", "ADR-0093", "ADR-2608130100"],
+  "id": "awai-arb-observe",
+  "description": "Private read-only public-GET spot/catalog price-difference observer replacing retired 21mbp launchd plist.",
+  "retiredLaunchdLabel": "network.awai.arb-observe",
+  "retiredLaunchdPlist": "~/Library/LaunchAgents/network.awai.arb-observe.plist.retired-JUN-1525",
+  "launchdReenabled": false,
+  "runtime": {
+    "command": "/home/gad/.local/bin/node",
+    "entrypoint": "scripts/arb-observe.mts",
+    "args": ["--once", "--data-dir", "%h/.local/state/awai-arb/price-observation", "--interval-s", "60"],
+    "nodeMinVersion": "22.23.3",
+    "erasableTypeScriptOnly": true,
+    "shellOrMjsScripts": 0
+  },
+  "schedule": {
+    "kind": "systemd-user-timer",
+    "host": "gad",
+    "serviceUnit": "ops/gad/awai-arb-observe.service",
+    "timerUnit": "ops/gad/awai-arb-observe.timer",
+    "intervalSeconds": 60,
+    "timeoutSeconds": 55,
+    "onBootSec": 90,
+    "persistent": false
+  },
+  "storage": {
+    "schema": "awai-arb.price-observation.v1",
+    "dailyFilePattern": "price_observations-YYYY-MM-DD.jsonl",
+    "macosExtremeSsdPath": "/Volumes/Extreme SSD/261201-development/awai-arb/price-observation",
+    "gadLinuxPath": "/home/gad/.local/state/awai-arb/price-observation",
+    "storeLimitBytes": 1073741824,
+    "compression": "gzip-oldest-never-today"
+  },
+  "allowedHosts": [
+    "api.coinbase.com",
+    "api.kraken.com",
+    "x402.nexus",
+    "api.murakumo.cloud"
+  ],
+  "allowedCategories": ["crypto-spot", "non-financial"],
+  "guardrails": {
+    "executionEnabled": false,
+    "execution": "none",
+    "requiresOwner": true,
+    "complianceFrameworks": ["NoExecution", "EducationalOnly"],
+    "readOnlyPublicGetOnly": true,
+    "httpsOnly": true,
+    "ssrfProtection": "fail-closed-public-dns-only",
+    "secretsRequired": false,
+    "liveRailEnabled": false,
+    "publicFeedPublished": false,
+    "notificationsSent": false,
+    "port8788Touched": false,
+    "gftdWrites": false
+  }
+}
