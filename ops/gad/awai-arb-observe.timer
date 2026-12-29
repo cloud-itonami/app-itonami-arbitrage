@@ -1,0 +1,12 @@
+[Unit]
+Description=Awai arbitrage private read-only price-difference observer timer (AWAI-4735 / JUN-1525)
+
+[Timer]
+Unit=awai-arb-observe.service
+OnBootSec=90
+OnUnitActiveSec=60s
+AccuracySec=5s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=Awai arbitrage private read-only price-difference observer (AWAI-4735 / JUN-1525, NoExecution)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# User-level systemd unit (`systemctl --user`) running as `gad`.
+# Root-only directives (User=, Group=, ProtectSystem=, ProtectHome=, IPAddressDeny=)
+# are omitted because unprivileged systemd --user ignores or rejects them.
+# Read-only public HTTPS GET allowlist, SSRF blocking, ADR-0093 zero secrets,
+# and executionEnabled=false/execution=none/requiresOwner=true are enforced in arb-observe.mts.
+Type=oneshot
+WorkingDirectory=%h/.local/share/awai-arb-observe
+Environment=NODE_NO_WARNINGS=1
+ExecStart=/home/gad/.local/bin/node /home/gad/.local/share/awai-arb-observe/arb-observe.mts --once --data-dir %h/.local/state/awai-arb/price-observation --interval-s 60
+TimeoutStartSec=55s
+Nice=10
+NoNewPrivileges=yes
+UMask=0077
+MemoryMax=256M
+TasksMax=32
+CPUQuota=50%
+StandardOutput=append:%h/.local/state/itonami-vm/logs/awai-arb-observe.log
+StandardError=append:%h/.local/state/itonami-vm/logs/awai-arb-observe.log
