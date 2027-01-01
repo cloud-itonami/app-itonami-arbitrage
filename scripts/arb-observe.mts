@@ -16,6 +16,7 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { pathToFileURL } from "node:url";
 import { createGzip } from "node:zlib";
+import { isPrivateOrLoopbackHost } from "./private-host.mts";
 
 export const SCHEMA = "awai-arb.price-observation.v1" as const;
 export const OBSERVER_ID = "scripts/arb-observe.mts" as const;
@@ -361,99 +362,10 @@ export const SOURCES: readonly SourceSpec[] = Object.freeze([
   },
 ]);
 
-function isDisallowedIpv4Octets(a: number, b: number, _c: number, _d: number): boolean {
-  if (a === 0) return true; // 0.0.0.0/8
-  if (a === 10) return true; // 10.0.0.0/8
-  if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 (CGNAT / Tailscale)
-  if (a === 127) return true; // 127.0.0.0/8 loopback
-  if (a === 169 && b === 254) return true; // 169.254.0.0/16 link-local / cloud metadata
-  if (a === 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12 private
-  if (a === 192 && b === 168) return true; // 192.168.0.0/16 private
-  if (a >= 224) return true; // multicast & reserved (224.0.0.0/4, 240.0.0.0/4)
-  return false;
-}
-
-function parseIpv4Octets(ip: string): [number, number, number, number] | null {
-  const parts = ip.split(".");
-  if (parts.length !== 4) return null;
-  const nums: number[] = [];
-  for (const part of parts) {
-    if (!/^\d{1,3}$/.test(part)) return null;
-    const n = Number(part);
-    if (!Number.isInteger(n) || n < 0 || n > 255) return null;
-    nums.push(n);
-  }
-  return [nums[0], nums[1], nums[2], nums[3]];
-}
-
-function expandIpv6Groups(raw: string): number[] | null {
-  // Handle zone IDs (e.g., fe80::1%eth0) as disallowed elsewhere; strip only if verifying structure.
-  const withoutZone = raw.split("%")[0];
-  let ip = withoutZone.toLowerCase();
-
-  // Convert trailing dotted-quad IPv4 to two 16-bit hex groups.
-  const lastColon = ip.lastIndexOf(":");
-  if (lastColon >= 0 && ip.slice(lastColon + 1).includes(".")) {
-    const octets = parseIpv4Octets(ip.slice(lastColon + 1));
-    if (!octets) return null;
-    const g1 = ((octets[0] << 8) | octets[1]).toString(16);
-    const g2 = ((octets[2] << 8) | octets[3]).toString(16);
-    ip = `${ip.slice(0, lastColon + 1)}${g1}:${g2}`;
-  }
-
-  const halves = ip.split("::");
-  if (halves.length > 2) return null;
-  const left = halves[0] ? halves[0].split(":") : [];
-  const right = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
-  const missing = 8 - (left.length + right.length);
-  if (halves.length === 1 && missing !== 0) return null;
-  if (halves.length === 2 && missing < 1) return null;
-  const full = [...left, ...Array.from({ length: Math.max(0, missing) }, () => "0"), ...right];
-  if (full.length !== 8) return null;
-  const groups: number[] = [];
-  for (const g of full) {
-    if (!/^[0-9a-f]{1,4}$/.test(g)) return null;
-    groups.push(Number.parseInt(g, 16));
-  }
-  return groups;
-}
-
 /** Fail-closed IP check: returns true if the IP is loopback, private, link-local, CGNAT, multicast, reserved, or unparseable. */
 export function isDisallowedIp(rawIp: string): boolean {
   const ip = rawIp.trim();
-  if (!ip || ip.includes("%")) return true;
-  const family = isIP(ip);
-  if (family === 4) {
-    const octets = parseIpv4Octets(ip);
-    if (!octets) return true;
-    return isDisallowedIpv4Octets(octets[0], octets[1], octets[2], octets[3]);
-  }
-  if (family === 6) {
-    const groups = expandIpv6Groups(ip);
-    if (!groups) return true;
-    const allZeroPrefix = groups.slice(0, 7).every((g) => g === 0);
-    if (allZeroPrefix && (groups[7] === 0 || groups[7] === 1)) return true; // :: or ::1
-    if ((groups[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
-    if ((groups[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
-    if ((groups[0] & 0xff00) === 0xff00) return true; // ff00::/8 multicast
-    // IPv4-mapped IPv6 ::ffff:a.b.c.d (including hex form ::ffff:7f00:0001)
-    const isIpv4Mapped =
-      groups[0] === 0 &&
-      groups[1] === 0 &&
-      groups[2] === 0 &&
-      groups[3] === 0 &&
-      groups[4] === 0 &&
-      groups[5] === 0xffff;
-    if (isIpv4Mapped) {
-      const a = (groups[6] >> 8) & 0xff;
-      const b = groups[6] & 0xff;
-      const c = (groups[7] >> 8) & 0xff;
-      const d = groups[7] & 0xff;
-      return isDisallowedIpv4Octets(a, b, c, d);
-    }
-    return false;
-  }
-  return true;
+  return isIP(ip) === 0 || ip.includes("%") || isPrivateOrLoopbackHost(ip);
 }
 
 /** Fail-closed URL validation: HTTPS-only, no credentials, no non-443 ports, no IP literals, no *.gftd.* or local names, allowlist enforced. */
@@ -485,10 +397,7 @@ export function validateSourceUrl(
     throw new Error(`REFUSE IP-literal hostname: ${hostname}`);
   }
   if (
-    hostname === "localhost" ||
-    hostname.endsWith(".localhost") ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".internal") ||
+    isPrivateOrLoopbackHost(hostname) ||
     hostname === "gftd.co.jp" ||
     hostname.endsWith(".gftd.co.jp") ||
     hostname.includes(".gftd.")
